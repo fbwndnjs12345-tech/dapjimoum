@@ -6,13 +6,14 @@ import { useAppContext } from '../../state/useAppContext';
 import { BookCard } from '../../components/books/BookCard';
 import { Hero } from '../../components/home/Hero';
 import { SubjectNavigation } from '../../components/home/SubjectNavigation';
-import type { AnswerLink, Book } from '../../types/book';
+import type { Book } from '../../types/book';
+import type { AnswerLinkCount } from '../../lib/supabase/answerLinks';
 import { isPlaceholderBook } from '../../lib/catalog';
 
 export function HomePage() {
     const {bookmarks, searchQuery, setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [homeBooks, setHomeBooks] = useState<Book[]>([]);
-    const [homeLinks, setHomeLinks] = useState<AnswerLink[]>([]);
+    const [homeLinkCounts, setHomeLinkCounts] = useState<AnswerLinkCount[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
@@ -32,16 +33,16 @@ export function HomePage() {
         }
 
         try {
-          const [{ getBooks }, { getAnswerLinks }] = await Promise.all([
+          const [{ getBooks }, { getPublicAnswerLinkCounts }] = await Promise.all([
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, answerLinks] = await Promise.all([getBooks(), getAnswerLinks()]);
-          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinks(answerLinks); setLoadError(''); }
+          const [result, counts] = await Promise.all([getBooks(), getPublicAnswerLinkCounts()]);
+          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
             setHomeBooks([]);
-            setHomeLinks([]);
+            setHomeLinkCounts([]);
             setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
           }
         } finally {
@@ -55,11 +56,11 @@ export function HomePage() {
 
     const popularBooks = useMemo(() => {
       const clicksByBook = new Map<string, number>();
-      homeLinks.forEach(link => clicksByBook.set(link.book_id, (clicksByBook.get(link.book_id) ?? 0) + link.click_count));
+      homeLinkCounts.forEach(item => clicksByBook.set(item.book_id, item.click_count));
       return [...homeBooks]
         .sort((left, right) => (clicksByBook.get(right.id) ?? 0) - (clicksByBook.get(left.id) ?? 0) || new Date(right.created_at).getTime() - new Date(left.created_at).getTime())
         .slice(0, 6);
-    }, [homeBooks, homeLinks]);
+    }, [homeBooks, homeLinkCounts]);
 
     return (
       <div className="space-y-12 pb-20 pt-8 sm:pt-14">
@@ -70,8 +71,8 @@ export function HomePage() {
         <section className="max-w-[1100px] mx-auto px-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#191F28]">{homeLinks.some(link => link.click_count > 0) ? '답지 링크 클릭이 많은 교재' : '최근 등록된 교재'}</h2>
-              <p className="text-xs text-[#8B95A1] mt-0.5">{homeLinks.some(link => link.click_count > 0) ? '공개 링크의 누적 클릭 수 기준입니다.' : '공개 링크 클릭 데이터가 없어 최근 등록순으로 표시합니다.'}</p>
+              <h2 className="text-lg font-bold text-[#191F28]">{homeLinkCounts.some(link => link.click_count > 0) ? '답지 링크 클릭이 많은 교재' : '최근 등록된 교재'}</h2>
+              <p className="text-xs text-[#8B95A1] mt-0.5">{homeLinkCounts.some(link => link.click_count > 0) ? '공개 링크의 누적 클릭 수 기준입니다.' : '공개 링크 클릭 데이터가 없어 최근 등록순으로 표시합니다.'}</p>
             </div>
             <button
               onClick={() => setIsRequestModalOpen(true)}
@@ -97,11 +98,10 @@ export function HomePage() {
                 등록된 교재가 없습니다.
               </div>
             ) : popularBooks.map(book => {
-              const bookLinks = homeLinks.filter(l => l.book_id === book.id);
-              const verifiedCount = bookLinks.filter(l => l.verified).length;
+              const bookLinkCount = homeLinkCounts.find(item => item.book_id === book.id)?.link_count ?? 0;
               const isBookmarked = bookmarks.includes(book.id);
 
-              return <BookCard key={book.id} book={book} linksCount={bookLinks.length} verifiedCount={verifiedCount} isBookmarked={isBookmarked} variant="home" onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
+              return <BookCard key={book.id} book={book} linksCount={bookLinkCount} isBookmarked={isBookmarked} variant="home" onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
             })}
           </div>
         </section>
