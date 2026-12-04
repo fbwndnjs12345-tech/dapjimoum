@@ -31,4 +31,8 @@ export interface AnswerLink {
   verified: boolean;
   last_checked_at?: string;
   click_count: number;
+  health_status?: 'unknown' | 'healthy' | 'broken' | 'redirected' | 'invalid_pdf' | 'rate_limited' | 'temporary_error';
+  health_checked_at?: string | null;
+  health_http_status?: number | null;
+  health_error?: string | null;
 }
