@@ -44,11 +44,12 @@ export async function getBooksPage(offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): P
 
 export async function searchBooksPage(filters: BookSearchFilters, offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): Promise<Book[]> {
   const searchTerm = filters.title?.trim();
-  const escaped = searchTerm?.replace(/[\\%_]/g, '\\$&').replace(/[,()]/g, '\\$&');
+  const escaped = searchTerm?.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[%_]/g, '\\$&');
+  const pattern = escaped ? \`"%\${escaped}%"\` : '';
   let query = supabase.from('books').select('*');
-  if (searchTerm && escaped) query = query.or([
-    `title.ilike.%${escaped}%`, `publisher.ilike.%${escaped}%`, `subject.ilike.%${escaped}%`,
-    `grade.ilike.%${escaped}%`, `semester.ilike.%${escaped}%`, `series.ilike.%${escaped}%`, `edition.ilike.%${escaped}%`
+  if (searchTerm && pattern) query = query.or([
+    `title.ilike.${pattern}`, `publisher.ilike.${pattern}`, `subject.ilike.${pattern}`,
+    `grade.ilike.${pattern}`, `semester.ilike.${pattern}`, `series.ilike.${pattern}`, `edition.ilike.${pattern}`
   ].join(','));
   if (filters.publisher) query = query.eq('publisher', filters.publisher.trim());
   if (filters.subject) query = query.eq('subject', filters.subject.trim());
