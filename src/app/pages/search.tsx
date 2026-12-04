@@ -12,6 +12,7 @@ import { SearchFilters } from '../../components/search/SearchFilters';
 export function SearchPage() {
     const {bookmarks, searchQuery, setSearchQuery, subjectFilter, setSubjectFilter, gradeFilter, setGradeFilter, semesterFilter, setSemesterFilter, publisherFilter, setPublisherFilter, sortBy, setSortBy, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [allBooks, setAllBooks] = useState<Book[]>([]);
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
     const [linkCounts] = useState<[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -20,7 +21,15 @@ export function SearchPage() {
     const [hasMore, setHasMore] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-    useEffect(() => { setPageOffset(0); }, [searchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
+    useEffect(() => {
+      const timeoutId = window.setTimeout(() => {
+        setDebouncedSearchQuery(searchQuery);
+        setPageOffset(0);
+      }, 250);
+      return () => window.clearTimeout(timeoutId);
+    }, [searchQuery]);
+
+    useEffect(() => { setPageOffset(0); }, [publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
 
     useEffect(() => {
       let isCurrentRequest = true;
@@ -38,7 +47,7 @@ export function SearchPage() {
         try {
           const { searchBooksPage } = await import('../../lib/supabase/books');
           const page = await searchBooksPage({
-            title: searchQuery.trim() || undefined,
+            title: debouncedSearchQuery.trim() || undefined,
             publisher: publisherFilter === '전체' ? undefined : publisherFilter,
             subject: subjectFilter === '전체' ? undefined : subjectFilter,
             grade: gradeFilter === '전체' ? undefined : gradeFilter,
@@ -59,10 +68,10 @@ export function SearchPage() {
       };
       void loadCatalog();
       return () => { isCurrentRequest = false; };
-    }, [reloadKey, pageOffset, searchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
+    }, [reloadKey, pageOffset, debouncedSearchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
 
     const displayedBooks = useMemo(() => {
-      const query = searchQuery.trim();
+      const query = debouncedSearchQuery.trim();
       const filtered = allBooks.filter(book => !isPlaceholderBook(book)).filter(book => {
         const matchesQuery = !query || scoreBookSearch(book, query) > 0;
         return matchesQuery &&
@@ -82,12 +91,12 @@ export function SearchPage() {
       );
       if (sortBy === 'latest') return filtered.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       return filtered.sort((a, b) => scoreBookSearch(b, query) - scoreBookSearch(a, query));
-    }, [allBooks, linkCounts, searchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter, sortBy]);
+    }, [allBooks, linkCounts, debouncedSearchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter, sortBy]);
     const visibleCatalog = useMemo(() => allBooks.filter(book => !isPlaceholderBook(book)), [allBooks]);
     const queryMatchedBooks = useMemo(() => {
       const query = searchQuery.trim();
       return visibleCatalog.filter(book => !query || scoreBookSearch(book, query) > 0);
-    }, [visibleCatalog, searchQuery]);
+    }, [visibleCatalog, debouncedSearchQuery]);
 
     // 각 필터의 선택지는 검색어와 나머지 필터를 적용한 교재만으로 계산한다.
     // 자기 자신의 필터는 제외하므로 다른 값으로 전환할 수 있다.
