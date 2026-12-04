@@ -31,7 +31,7 @@ export function SearchPage() {
         }
         const isFirstPage = pageOffset === 0;
         if (isCurrentRequest) {
-          if (isFirstPage) { setIsLoading(true); setAllBooks([]); setLinkCounts([]); setLoadError(''); }
+          if (isFirstPage) { setIsLoading(true); setAllBooks([]);  setLoadError(''); }
           else setIsLoadingMore(true);
         }
         try {
@@ -196,6 +196,7 @@ export function SearchPage() {
                 </div>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {displayedBooks.map(book => {
                   const bookLinks = linkCounts.find(item => item.book_id === book.id);
@@ -212,6 +213,7 @@ export function SearchPage() {
                   </button>
                 </div>
               )}
+              </>
             )}
           </div>
         </div>
