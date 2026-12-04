@@ -7,13 +7,13 @@
 ```bash
 npm install --no-save @playwright/test
 npx playwright install chromium
-E2E_BASE_URL=https://dapjimoum.pages.dev npx playwright test
+E2E_BASE_URL=https://dapjimoum.pages.dev npm run test:e2e
 ```
 
 로컬 개발 서버를 대상으로 검사하려면 Vite 서버를 별도로 실행한 뒤 다음처럼 지정합니다.
 
 ```bash
-E2E_BASE_URL=http://127.0.0.1:5173 npx playwright test
+E2E_BASE_URL=http://127.0.0.1:5173 npm run test:e2e
 ```
 
 ## 테스트 범위
