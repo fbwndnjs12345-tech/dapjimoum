@@ -45,25 +45,30 @@ test.describe('답지모음 공개 서비스', () => {
     await expect(page.locator('body')).toBeVisible();
   });
 
-  test('검색 필터 조작 시 선택 상태가 반영되고 다중 필터가 유지된다', async ({ page }) => {
+  test('검색 필터 조작 시 선택 상태가 반영되고 다중 필터가 DB 쿼리에 전달된다', async ({ page }) => {
+    const catalogRequests: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('/rest/v1/books')) catalogRequests.push(request.url());
+    });
     await page.goto('/search');
     await expect(page.getByText('상세 필터')).toBeVisible();
-    const gradeButtons = page.locator('.mobile-filter-panel button[aria-pressed]');
+
+    const gradeButtons = page.locator('.mobile-filter-panel .grid.grid-cols-4 button');
     const gradeCount = await gradeButtons.count();
-    if (gradeCount > 1) {
-      await gradeButtons.nth(1).click();
-      await expect(gradeButtons.nth(1)).toHaveAttribute('aria-pressed', 'true');
-    }
+    test.skip(gradeCount < 2, '공개 데이터에 학년 필터 선택지가 없습니다.');
+    const selectedGrade = gradeButtons.nth(1);
+    await selectedGrade.click();
+    await expect(selectedGrade).toHaveAttribute('aria-pressed', 'true');
 
     const publisher = page.locator('.mobile-filter-panel select').first();
     const optionCount = await publisher.locator('option').count();
-    if (optionCount > 1) {
-      const value = await publisher.locator('option').nth(1).getAttribute('value');
-      if (value) {
-        await publisher.selectOption(value);
-        await expect(publisher).toHaveValue(value);
-      }
-    }
+    test.skip(optionCount < 2, '공개 데이터에 출판사 필터 선택지가 없습니다.');
+    const value = await publisher.locator('option').nth(1).getAttribute('value');
+    test.skip(!value, '출판사 선택 값이 비어 있습니다.');
+    await publisher.selectOption(value!);
+    await expect(publisher).toHaveValue(value!);
+
+    await expect.poll(() => catalogRequests.some(url => url.includes('grade=eq.') && url.includes('publisher=eq.'))).toBeTruthy();
   });
 
   test('외부 링크는 HTTP(S)만 허용하고 새 탭 링크에 명시적 보안 속성이 있다', async ({ page }) => {
