@@ -94,21 +94,12 @@ export function BookDetailPage() {
 
         if (loadedBook) {
           try {
-            const { getBooks } = await import('../../lib/supabase/books');
-            const allBooks = await getBooks();
-            const related = allBooks
-              .filter(candidate => !isPlaceholderBook(candidate) && candidate.id !== loadedBook?.id && (
-                (Boolean(loadedBook?.subject) && candidate.subject === loadedBook.subject) ||
-                (Boolean(loadedBook?.publisher) && candidate.publisher === loadedBook.publisher) ||
-                (Boolean(loadedBook?.series) && candidate.series === loadedBook.series)
-              ))
-              .sort((a, b) => {
-                const score = (candidate: Book) =>
-                  Number(Boolean(loadedBook?.subject) && candidate.subject === loadedBook.subject) * 2 +
-                  Number(Boolean(loadedBook?.series) && candidate.series === loadedBook.series) * 2 +
-                  Number(Boolean(loadedBook?.publisher) && candidate.publisher === loadedBook.publisher);
-                return score(b) - score(a);
-              })
+            const { searchBooksPage } = await import('../../lib/supabase/books');
+            const relatedBySubject = loadedBook.subject ? await searchBooksPage({ subject: loadedBook.subject }, 0, 8) : [];
+            const relatedBySeries = loadedBook.series ? await searchBooksPage({ series: loadedBook.series }, 0, 8) : [];
+            const relatedByPublisher = loadedBook.publisher ? await searchBooksPage({ publisher: loadedBook.publisher }, 0, 8) : [];
+            const related = [...relatedBySubject, ...relatedBySeries, ...relatedByPublisher]
+              .filter((candidate, index, all) => candidate.id !== loadedBook?.id && !isPlaceholderBook(candidate) && all.findIndex(item => item.id === candidate.id) === index)
               .slice(0, 4);
             if (isCurrentRequest) setRelatedBooks(related);
           } catch {
