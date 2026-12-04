@@ -133,7 +133,7 @@ export function BookDetailPage() {
         updateSeoMetadata({
           title: supabaseBook?.title ? `${supabaseBook.title} | 답지모음` : '교재를 찾을 수 없습니다 | 답지모음',
           description: '교재 정보와 등록된 답지 링크를 확인하세요.',
-          path: `/books/${encodeURIComponent(bookId ?? '')}`,
+          path: `/books/${encodeURIComponent(bookId ?? '')}/`,
           robots: 'noindex, follow'
         });
         return;
@@ -144,7 +144,7 @@ export function BookDetailPage() {
       updateSeoMetadata({
         title: `${supabaseBook.title} 답지·교재 정보 | 답지모음`,
         description: detailText,
-        path: `/books/${encodeURIComponent(supabaseBook.id)}`,
+        path: `/books/${encodeURIComponent(supabaseBook.id)}/`,
         image: supabaseBook.thumbnail_url || undefined,
         structuredData: [
           {
