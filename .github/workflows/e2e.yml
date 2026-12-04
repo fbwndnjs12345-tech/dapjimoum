@@ -1,0 +1,42 @@
+name: Production E2E checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Target site URL"
+        required: false
+        default: "https://dapjimoum.pages.dev"
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install isolated Playwright test runner
+        run: npm install --no-save @playwright/test
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser checks
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url }}
+          CI: "true"
+        run: npx playwright test --project=chromium-desktop --project=chromium-mobile
+      - name: Upload failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
