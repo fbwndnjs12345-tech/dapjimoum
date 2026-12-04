@@ -12,6 +12,7 @@ import { isPlaceholderBook } from '../../lib/catalog';
 export function HomePage() {
     const {bookmarks, searchQuery, setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [homeBooks, setHomeBooks] = useState<Book[]>([]);
+    const [homeLinkCounts, setHomeLinkCounts] = useState<Array<{ book_id: string; link_count: number; click_count: number }>>([]);
     
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
@@ -32,13 +33,17 @@ export function HomePage() {
         }
 
         try {
-          const { getBooksPage } = await import('../../lib/supabase/books');
-          const result = await getBooksPage(0, 6);
-          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setLoadError(''); }
+          const [{ getBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
+            import('../../lib/supabase/books'),
+            import('../../lib/supabase/answerLinks')
+          ]);
+          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts()]);
+          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
             setHomeBooks([]);
-                        setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
+            setHomeLinkCounts([]);
+            setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
           }
         } finally {
           if (isActive) setIsLoading(false);
@@ -87,7 +92,7 @@ export function HomePage() {
                 등록된 교재가 없습니다.
               </div>
             ) : popularBooks.map(book => {
-              const bookLinkCount = 0;
+              const bookLinkCount = homeLinkCounts.find(item => item.book_id === book.id)?.link_count ?? 0;
               const isBookmarked = bookmarks.includes(book.id);
 
               return <BookCard key={book.id} book={book} linksCount={bookLinkCount} isBookmarked={isBookmarked} variant="home" onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
