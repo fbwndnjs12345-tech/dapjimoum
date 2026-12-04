@@ -59,12 +59,6 @@ img, svg, video, canvas {
     line-height: 1.62;
   }
 
-  /* The existing UI used 10–12px helper text extensively. Raise the floor
-     without changing Tailwind's desktop typography scale. */
-  .text-xs { font-size: 0.8125rem; line-height: 1.55; }
-  [class~="text-[10px]"] { font-size: 0.75rem; line-height: 1.5; }
-  [class~="text-[11px]"] { font-size: 0.75rem; line-height: 1.5; }
-
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
@@ -89,7 +83,6 @@ img, svg, video, canvas {
      the viewport wider or being silently clipped. */
   h1, h2, h3, h4, p, label, a, button, span, li {
     overflow-wrap: anywhere;
-    word-break: keep-all;
   }
 
   /* Give page sections a consistent, smaller mobile gutter. */
