@@ -44,7 +44,7 @@ export async function getBooksPage(offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): P
 
 export async function searchBooksPage(filters: BookSearchFilters, offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): Promise<Book[]> {
   const searchTerm = filters.title?.trim();
-  const escaped = searchTerm?.replace(/[\\\\%_]/g, '\\\\export async function createBook(book: BookInput): Promise<Book> {').replace(/[,()]/g, '\\\\export async function createBook(book: BookInput): Promise<Book> {');
+  const escaped = searchTerm?.replace(/[\\%_]/g, '\\$&').replace(/[,()]/g, '\\$&');
   let query = supabase.from('books').select('*');
   if (searchTerm && escaped) query = query.or([
     `title.ilike.%${escaped}%`, `publisher.ilike.%${escaped}%`, `subject.ilike.%${escaped}%`,
