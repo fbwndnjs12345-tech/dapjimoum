@@ -17,6 +17,9 @@ export function SearchPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
+    const [pageOffset, setPageOffset] = useState(0);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
 
     useEffect(() => {
       let isCurrentRequest = true;
@@ -26,27 +29,43 @@ export function SearchPage() {
           if (isCurrentRequest) { setLoadError('Supabase 환경 변수를 확인해 주세요.'); setIsLoading(false); }
           return;
         }
-        if (isCurrentRequest) { setIsLoading(true); setLoadError(''); }
+        const isFirstPage = pageOffset === 0;
+        if (isCurrentRequest) {
+          if (isFirstPage) { setIsLoading(true); setAllBooks([]); setLinkCounts([]); setLoadError(''); }
+          else setIsLoadingMore(true);
+        }
         try {
-          const [{ getBooks }, { getPublicAnswerLinkCounts }] = await Promise.all([
+          const [{ searchBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [books, counts] = await Promise.all([getBooks(), getPublicAnswerLinkCounts()]);
-          if (isCurrentRequest) { setAllBooks(books); setLinkCounts(counts); }
+          const [page, counts] = await Promise.all([
+            searchBooksPage({
+              title: searchQuery.trim() || undefined,
+              publisher: publisherFilter === '전체' ? undefined : publisherFilter,
+              subject: subjectFilter === '전체' ? undefined : subjectFilter,
+              grade: gradeFilter === '전체' ? undefined : gradeFilter,
+              semester: semesterFilter === '전체' ? undefined : semesterFilter
+            }, pageOffset, 24),
+            isFirstPage ? getPublicAnswerLinkCounts() : Promise.resolve(null)
+          ]);
+          if (isCurrentRequest) {
+            setAllBooks(current => isFirstPage ? page : [...current, ...page]);
+            if (counts) setLinkCounts(counts);
+            setHasMore(page.length === 24);
+          }
         } catch (error) {
           if (isCurrentRequest) {
-            setAllBooks([]);
-            setLinkCounts([]);
+            if (isFirstPage) { setAllBooks([]); setLinkCounts([]); }
             setLoadError(error instanceof Error ? error.message : '교재 데이터를 불러오지 못했습니다.');
           }
         } finally {
-          if (isCurrentRequest) setIsLoading(false);
+          if (isCurrentRequest) { setIsLoading(false); setIsLoadingMore(false); }
         }
       };
       void loadCatalog();
       return () => { isCurrentRequest = false; };
-    }, [reloadKey]);
+    }, [reloadKey, pageOffset, searchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
 
     const displayedBooks = useMemo(() => {
       const query = searchQuery.trim();
@@ -132,7 +151,7 @@ export function SearchPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <SearchFilters publisherBooks={publisherFacetBooks} subjectBooks={subjectFacetBooks} gradeBooks={gradeFacetBooks} semesterBooks={semesterFacetBooks} dataStatus={isLoading ? 'loading' : loadError ? 'error' : 'success'} searchQuery={searchQuery} setSearchQuery={setSearchQuery} publisherFilter={publisherFilter} setPublisherFilter={setPublisherFilter} subjectFilter={subjectFilter} setSubjectFilter={setSubjectFilter} gradeFilter={gradeFilter} setGradeFilter={setGradeFilter} semesterFilter={semesterFilter} setSemesterFilter={setSemesterFilter} onReset={() => { setSearchQuery(''); setSubjectFilter('전체'); setGradeFilter('전체'); setSemesterFilter('전체'); setPublisherFilter('전체'); }} />
+          <SearchFilters publisherBooks={publisherFacetBooks} subjectBooks={subjectFacetBooks} gradeBooks={gradeFacetBooks} semesterBooks={semesterFacetBooks} dataStatus={isLoading ? 'loading' : loadError ? 'error' : 'success'} searchQuery={searchQuery} setSearchQuery={setSearchQuery} publisherFilter={publisherFilter} setPublisherFilter={setPublisherFilter} subjectFilter={subjectFilter} setSubjectFilter={setSubjectFilter} gradeFilter={gradeFilter} setGradeFilter={setGradeFilter} semesterFilter={semesterFilter} setSemesterFilter={setSemesterFilter} onReset={() => { setPageOffset(0); setSearchQuery(''); setSubjectFilter('전체'); setGradeFilter('전체'); setSemesterFilter('전체'); setPublisherFilter('전체'); }} />
 
           {/* Right Results Grid */}
           <div className="lg:col-span-3">
@@ -157,6 +176,7 @@ export function SearchPage() {
                 <div className="flex justify-center gap-2 pt-2">
                   <button
                     onClick={() => {
+                      setPageOffset(0);
                       setSearchQuery('');
                       setSubjectFilter('전체');
                       setGradeFilter('전체');
@@ -184,6 +204,14 @@ export function SearchPage() {
                   return <BookCard key={book.id} book={book} linksCount={bookLinks?.link_count ?? 0} isBookmarked={isBookmarked} onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
                 })}
               </div>
+              {hasMore && (
+                <div className="flex justify-center pt-6">
+                  <button type="button" disabled={isLoadingMore} onClick={() => setPageOffset(offset => offset + 24)}
+                    className="min-h-11 rounded-xl border border-[#E5E8EB] bg-white px-6 py-3 text-sm font-bold text-[#333D4B] disabled:opacity-50">
+                    {isLoadingMore ? '불러오는 중…' : '교재 더 불러오기'}
+                  </button>
+                </div>
+              )}
             )}
           </div>
         </div>
