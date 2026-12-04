@@ -213,6 +213,7 @@ export function BookDetailPage() {
     const bookLinks = supabaseLinks ?? [];
     const isBookmarked = bookmarks.includes(book.id);
     const handleAnswerLinkOpen = (link: AnswerLink) => {
+      if (link.health_status === 'broken' || link.health_status === 'invalid_pdf') return;
       if (!link.url.startsWith('https://') && !link.url.startsWith('http://')) return;
 
       // Open synchronously from the click gesture so popup blockers do not delay navigation.
