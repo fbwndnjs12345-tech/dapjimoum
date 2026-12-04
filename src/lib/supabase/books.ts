@@ -88,6 +88,13 @@ export async function deleteBook(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function getBooksByIds(ids: string[]): Promise<Book[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase.from('books').select('*').in('id', ids);
+  if (error) throw error;
+  return (data ?? []) as Book[];
+}
+
 export async function getBookById(id: string): Promise<Book | null> {
   const { data, error } = await supabase
     .from('books')
