@@ -7,13 +7,12 @@ import { BookCard } from '../../components/books/BookCard';
 import { Hero } from '../../components/home/Hero';
 import { SubjectNavigation } from '../../components/home/SubjectNavigation';
 import type { Book } from '../../types/book';
-import type { AnswerLinkCount } from '../../lib/supabase/answerLinks';
 import { isPlaceholderBook } from '../../lib/catalog';
 
 export function HomePage() {
     const {bookmarks, searchQuery, setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [homeBooks, setHomeBooks] = useState<Book[]>([]);
-    const [homeLinkCounts, setHomeLinkCounts] = useState<AnswerLinkCount[]>([]);
+    
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
@@ -33,17 +32,13 @@ export function HomePage() {
         }
 
         try {
-          const [{ getBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
-            import('../../lib/supabase/books'),
-            import('../../lib/supabase/answerLinks')
-          ]);
-          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts()]);
-          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
+          const { getBooksPage } = await import('../../lib/supabase/books');
+          const result = await getBooksPage(0, 6);
+          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setLoadError(''); }
         } catch (error) {
           if (isActive) {
             setHomeBooks([]);
-            setHomeLinkCounts([]);
-            setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
+                        setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
           }
         } finally {
           if (isActive) setIsLoading(false);
@@ -54,13 +49,7 @@ export function HomePage() {
       return () => { isActive = false; };
     }, [reloadKey]);
 
-    const popularBooks = useMemo(() => {
-      const clicksByBook = new Map<string, number>();
-      homeLinkCounts.forEach(item => clicksByBook.set(item.book_id, item.click_count));
-      return [...homeBooks]
-        .sort((left, right) => (clicksByBook.get(right.id) ?? 0) - (clicksByBook.get(left.id) ?? 0) || new Date(right.created_at).getTime() - new Date(left.created_at).getTime())
-        .slice(0, 6);
-    }, [homeBooks, homeLinkCounts]);
+    const popularBooks = homeBooks;
 
     return (
       <div className="space-y-12 pb-20 pt-8 sm:pt-14">
@@ -71,8 +60,8 @@ export function HomePage() {
         <section className="max-w-[1100px] mx-auto px-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#191F28]">{homeLinkCounts.some(link => link.click_count > 0) ? '답지 링크 클릭이 많은 교재' : '최근 등록된 교재'}</h2>
-              <p className="text-xs text-[#8B95A1] mt-0.5">{homeLinkCounts.some(link => link.click_count > 0) ? '공개 링크의 누적 클릭 수 기준입니다.' : '공개 링크 클릭 데이터가 없어 최근 등록순으로 표시합니다.'}</p>
+              <h2 className="text-lg font-bold text-[#191F28]">최근 등록된 교재</h2>
+              <p className="text-xs text-[#8B95A1] mt-0.5">최신 등록 교재를 먼저 보여드립니다.</p>
             </div>
             <button
               onClick={() => setIsRequestModalOpen(true)}
@@ -98,7 +87,7 @@ export function HomePage() {
                 등록된 교재가 없습니다.
               </div>
             ) : popularBooks.map(book => {
-              const bookLinkCount = homeLinkCounts.find(item => item.book_id === book.id)?.link_count ?? 0;
+              const bookLinkCount = 0;
               const isBookmarked = bookmarks.includes(book.id);
 
               return <BookCard key={book.id} book={book} linksCount={bookLinkCount} isBookmarked={isBookmarked} variant="home" onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
