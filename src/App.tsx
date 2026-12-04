@@ -133,12 +133,15 @@ export default function App() {
     }
   }, []);
 
+  // Public pages load only the data they need. Load the full admin catalog
+  // only after an authenticated admin opens an admin route.
   useEffect(() => {
+    if (!isAdminLoggedIn || !currentRoute.startsWith('/admin')) return;
     void refreshCatalog();
     const reloadCatalog = () => { void refreshCatalog(); };
     window.addEventListener('catalog-data-updated', reloadCatalog);
     return () => window.removeEventListener('catalog-data-updated', reloadCatalog);
-  }, [refreshCatalog, isAdminLoggedIn]);
+  }, [refreshCatalog, isAdminLoggedIn, currentRoute]);
 
   useEffect(() => {
     if (isAuthLoading || !isAdminLoggedIn || !currentRoute.startsWith('/admin')) return;
