@@ -13,13 +13,22 @@ export function SearchPage() {
     const {bookmarks, searchQuery, setSearchQuery, subjectFilter, setSubjectFilter, gradeFilter, setGradeFilter, semesterFilter, setSemesterFilter, publisherFilter, setPublisherFilter, sortBy, setSortBy, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [allBooks, setAllBooks] = useState<Book[]>([]);
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
-    const [linkCounts] = useState<[]>([]);
+    const [linkCounts, setLinkCounts] = useState<Array<{ book_id: string; link_count: number; click_count: number }>>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [pageOffset, setPageOffset] = useState(0);
     const [hasMore, setHasMore] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    useEffect(() => {
+      let active = true;
+      void import('../../lib/supabase/answerLinks')
+        .then(({ getPublicAnswerLinkCounts }) => getPublicAnswerLinkCounts())
+        .then(counts => { if (active) setLinkCounts(counts); })
+        .catch(() => { if (active) setLinkCounts([]); });
+      return () => { active = false; };
+    }, []);
 
     useEffect(() => {
       const timeoutId = window.setTimeout(() => {
