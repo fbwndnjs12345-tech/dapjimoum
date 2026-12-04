@@ -37,7 +37,7 @@ export function HomePage() {
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts()]);
+          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts().catch(() => [])]);
           if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
