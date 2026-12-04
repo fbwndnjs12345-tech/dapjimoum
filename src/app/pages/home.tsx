@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, ShieldCheck } from 'lucide-react';
 
 import { useAppContext } from '../../state/useAppContext';
