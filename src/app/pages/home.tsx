@@ -33,11 +33,11 @@ export function HomePage() {
         }
 
         try {
-          const [{ getBooks }, { getPublicAnswerLinkCounts }] = await Promise.all([
+          const [{ getBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, counts] = await Promise.all([getBooks(), getPublicAnswerLinkCounts()]);
+          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts()]);
           if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
