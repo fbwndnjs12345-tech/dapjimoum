@@ -5,6 +5,14 @@ test.describe('답지모음 공개 서비스', () => {
     for (const route of ['/', '/about/', '/privacy/', '/terms/', '/copyright/', '/contact/', '/robots.txt', '/sitemap.xml']) {
       const response = await request.get(new URL(route, baseURL ?? 'https://dapjimoum.pages.dev').toString());
       expect(response.status(), route).toBeLessThan(400);
+      if (route === '/robots.txt') expect(await response.text()).toContain('/sitemap.xml');
+      if (route === '/sitemap.xml') {
+        const xml = await response.text();
+        expect(response.headers()['content-type']).toContain('application/xml');
+        expect(xml).toContain('<urlset');
+        expect(xml).toContain('/privacy/');
+        expect(xml).toContain('/copyright/');
+      }
     }
 
     await page.goto('/');
