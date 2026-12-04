@@ -98,7 +98,7 @@ test.describe('답지모음 공개 서비스', () => {
       await expect(page).toHaveURL(/\/books\//);
     }
 
-    const answerOpenButton = page.getByRole('button', { name: /답지 보러가기|다운로드 페이지 열기|온라인 PDF 보기|이미지 보기|답지 페이지 보기/ }).first();
+    const answerOpenButton = page.locator('button:not(:disabled)').filter({ hasText: /답지 보러가기|다운로드 페이지 열기|온라인 PDF 보기|이미지 보기|답지 페이지 보기/ }).first();
     if (await answerOpenButton.count()) {
       await answerOpenButton.click();
       const openArgs = await page.evaluate(() => (window as Window & { __openArgs?: unknown[][] }).__openArgs ?? []);
