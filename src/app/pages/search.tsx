@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { Book } from '../../types/book';
-import type { AnswerLinkCount } from '../../lib/supabase/answerLinks';
 import { isPlaceholderBook } from '../../lib/catalog';
 import { scoreBookSearch } from '../../lib/bookSearch';
 
@@ -13,13 +12,15 @@ import { SearchFilters } from '../../components/search/SearchFilters';
 export function SearchPage() {
     const {bookmarks, searchQuery, setSearchQuery, subjectFilter, setSubjectFilter, gradeFilter, setGradeFilter, semesterFilter, setSemesterFilter, publisherFilter, setPublisherFilter, sortBy, setSortBy, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
     const [allBooks, setAllBooks] = useState<Book[]>([]);
-    const [linkCounts, setLinkCounts] = useState<AnswerLinkCount[]>([]);
+    const [linkCounts] = useState<[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState('');
     const [reloadKey, setReloadKey] = useState(0);
     const [pageOffset, setPageOffset] = useState(0);
     const [hasMore, setHasMore] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+    useEffect(() => { setPageOffset(0); }, [searchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter]);
 
     useEffect(() => {
       let isCurrentRequest = true;
@@ -35,28 +36,21 @@ export function SearchPage() {
           else setIsLoadingMore(true);
         }
         try {
-          const [{ searchBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
-            import('../../lib/supabase/books'),
-            import('../../lib/supabase/answerLinks')
-          ]);
-          const [page, counts] = await Promise.all([
-            searchBooksPage({
-              title: searchQuery.trim() || undefined,
-              publisher: publisherFilter === '전체' ? undefined : publisherFilter,
-              subject: subjectFilter === '전체' ? undefined : subjectFilter,
-              grade: gradeFilter === '전체' ? undefined : gradeFilter,
-              semester: semesterFilter === '전체' ? undefined : semesterFilter
-            }, pageOffset, 24),
-            isFirstPage ? getPublicAnswerLinkCounts() : Promise.resolve(null)
-          ]);
+          const { searchBooksPage } = await import('../../lib/supabase/books');
+          const page = await searchBooksPage({
+            title: searchQuery.trim() || undefined,
+            publisher: publisherFilter === '전체' ? undefined : publisherFilter,
+            subject: subjectFilter === '전체' ? undefined : subjectFilter,
+            grade: gradeFilter === '전체' ? undefined : gradeFilter,
+            semester: semesterFilter === '전체' ? undefined : semesterFilter
+          }, pageOffset, 24);
           if (isCurrentRequest) {
             setAllBooks(current => isFirstPage ? page : [...current, ...page]);
-            if (counts) setLinkCounts(counts);
             setHasMore(page.length === 24);
           }
         } catch (error) {
           if (isCurrentRequest) {
-            if (isFirstPage) { setAllBooks([]); setLinkCounts([]); }
+            if (isFirstPage) { setAllBooks([]);  }
             setLoadError(error instanceof Error ? error.message : '교재 데이터를 불러오지 못했습니다.');
           }
         } finally {
