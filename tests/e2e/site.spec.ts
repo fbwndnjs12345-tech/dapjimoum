@@ -67,11 +67,32 @@ test.describe('답지모음 공개 서비스', () => {
   });
 
   test('외부 링크는 HTTP(S)만 허용하고 새 탭 링크에 명시적 보안 속성이 있다', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as Window & { __openArgs?: unknown[][] };
+      w.__openArgs = [];
+      window.open = ((...args: Parameters<typeof window.open>) => {
+        w.__openArgs?.push(args);
+        return null;
+      }) as typeof window.open;
+    });
+    await page.route('**/rest/v1/rpc/record_answer_link_click', route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '1' })
+    );
     await page.goto('/search');
     const firstBook = page.locator('a[href^="/books/"], [data-testid="book-card"] a').first();
     if (await firstBook.count()) {
       await firstBook.click();
       await expect(page).toHaveURL(/\/books\//);
+    }
+
+    const answerOpenButton = page.getByRole('button', { name: /답지 보러가기|다운로드 페이지 열기|온라인 PDF 보기|이미지 보기|답지 페이지 보기/ }).first();
+    if (await answerOpenButton.count()) {
+      await answerOpenButton.click();
+      const openArgs = await page.evaluate(() => (window as Window & { __openArgs?: unknown[][] }).__openArgs ?? []);
+      expect(openArgs.length).toBeGreaterThan(0);
+      expect(openArgs[0]?.[1]).toBe('_blank');
+      expect(String(openArgs[0]?.[2])).toContain('noopener');
+      expect(String(openArgs[0]?.[2])).toContain('noreferrer');
     }
 
     const externalLinks = page.locator('a[target="_blank"]');
