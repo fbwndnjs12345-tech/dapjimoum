@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('답지모음 공개 서비스', () => {
   test('홈과 주요 정책 페이지가 정상 응답하고 제목을 제공한다', async ({ page, request, baseURL }) => {
     for (const route of ['/', '/about/', '/privacy/', '/terms/', '/copyright/', '/contact/', '/robots.txt', '/sitemap.xml']) {
-      const response = await request.get(new URL(route, baseURL).toString());
+      const response = await request.get(new URL(route, baseURL ?? 'https://dapjimoum.pages.dev').toString());
       expect(response.status(), route).toBeLessThan(400);
     }
 
@@ -14,7 +14,7 @@ test.describe('답지모음 공개 서비스', () => {
 
   test('검색창이 빈 값과 검색 결과 0건을 안전하게 처리한다', async ({ page }) => {
     await page.goto('/search');
-    const search = page.getByRole('textbox', { name: '교재 검색어' });
+    const search = page.getByRole('searchbox', { name: '교재 검색어' });
     await expect(search).toBeVisible();
     await search.fill('');
     await expect(page.getByRole('heading', { name: /교재 탐색/ })).toBeVisible();
