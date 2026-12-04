@@ -212,7 +212,8 @@ export default function App() {
   }, [currentRoute, searchQuery]);
 
   useEffect(() => {
-    const canonicalPath = currentRoute.startsWith('/books/') ? currentRoute : currentRoute.split('?')[0];
+    const routePath = currentRoute.split('?')[0].replace(/\/+$/, '');
+    const canonicalPath = routePath ? `${routePath}/` : '/';
     if (currentRoute === '/') {
       updateSeoMetadata({
         title: '답지모음 | 초·중·고 교재 답지 링크 검색',
