@@ -38,7 +38,7 @@ function isPublicHttpsUrl(value) {
 function isRecentlyVerified(link) {
   const checkedAt = link.last_checked_at ? new Date(link.last_checked_at).getTime() : 0;
   const age = Date.now() - checkedAt;
-  return link.verified && checkedAt > 0 && age >= 0 && age <= 180 * 24 * 60 * 60 * 1000;
+  return link.verified && link.health_status === 'healthy' && checkedAt > 0 && age >= 0 && age <= 180 * 24 * 60 * 60 * 1000;
 }
 
 async function fetchRows(table, select) {
