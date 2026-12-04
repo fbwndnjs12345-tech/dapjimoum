@@ -94,7 +94,7 @@ export function SearchPage() {
     }, [allBooks, linkCounts, debouncedSearchQuery, publisherFilter, subjectFilter, gradeFilter, semesterFilter, sortBy]);
     const visibleCatalog = useMemo(() => allBooks.filter(book => !isPlaceholderBook(book)), [allBooks]);
     const queryMatchedBooks = useMemo(() => {
-      const query = searchQuery.trim();
+      const query = debouncedSearchQuery.trim();
       return visibleCatalog.filter(book => !query || scoreBookSearch(book, query) > 0);
     }, [visibleCatalog, debouncedSearchQuery]);
 
