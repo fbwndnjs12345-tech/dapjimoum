@@ -442,8 +442,43 @@ export function BookDetailPage() {
 }
 
 export function BookmarksPage() {
-    const {books, links, bookmarks, setBookmarks, showToast, navigateTo, toggleBookmark, catalogStatus, catalogError, refreshCatalog} = useAppContext();
-    const bookmarkedBooks = books.filter(b => bookmarks.includes(b.id) && !isPlaceholderBook(b));
+    const {bookmarks, setBookmarks, showToast, navigateTo, toggleBookmark} = useAppContext();
+    const [bookmarkedBooks, setBookmarkedBooks] = useState<Book[]>([]);
+    const [linkCounts, setLinkCounts] = useState<Record<string, number>>({});
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
+
+    useEffect(() => {
+      let active = true;
+      const loadBookmarks = async () => {
+        if (bookmarks.length === 0) {
+          setBookmarkedBooks([]);
+          setLinkCounts({});
+          setIsLoading(false);
+          return;
+        }
+        setIsLoading(true);
+        setLoadError('');
+        try {
+          const [{ getBooksByIds }, { getAnswerLinksByBookId }] = await Promise.all([
+            import('../../lib/supabase/books'),
+            import('../../lib/supabase/answerLinks')
+          ]);
+          const books = await getBooksByIds(bookmarks);
+          const counts = await Promise.all(books.map(async book => [book.id, (await getAnswerLinksByBookId(book.id)).length] as const));
+          if (active) {
+            setBookmarkedBooks(books.filter(book => !isPlaceholderBook(book)));
+            setLinkCounts(Object.fromEntries(counts));
+          }
+        } catch (error) {
+          if (active) setLoadError(error instanceof Error ? error.message : '저장한 교재를 불러오지 못했습니다.');
+        } finally {
+          if (active) setIsLoading(false);
+        }
+      };
+      void loadBookmarks();
+      return () => { active = false; };
+    }, [bookmarks]);
 
     return (
       <div className="max-w-[1100px] mx-auto px-5 py-8 space-y-6">
@@ -452,87 +487,39 @@ export function BookmarksPage() {
             <h1 className="text-2xl font-bold text-[#191F28] flex items-center gap-2">
               <Bookmark className="w-6 h-6 text-[#3182F6] fill-[#3182F6]" /> 저장한 교재
             </h1>
-            <p className="text-xs text-[#8B95A1] mt-1 font-medium">
-              저장한 교재를 확인할 수 있습니다. (총 <strong className="text-[#3182F6]">{catalogStatus === 'success' ? bookmarkedBooks.length : '—'}</strong>개)
-            </p>
+            <p className="text-xs text-[#8B95A1] mt-1 font-medium">저장한 교재 {bookmarkedBooks.length}개</p>
           </div>
-
           {bookmarkedBooks.length > 0 && (
-            <button
-              onClick={() => {
-                setBookmarks([]);
-                showToast('저장한 교재를 모두 삭제했습니다.', 'info');
-              }}
-              className="text-xs font-bold text-[#F04438] hover:underline"
-            >
-              전체 비우기
-            </button>
+            <button onClick={() => { setBookmarks([]); showToast('저장한 교재를 모두 삭제했습니다.', 'info'); }}
+              className="text-xs font-bold text-[#F04438] hover:underline">전체 비우기</button>
           )}
         </div>
-
-        {catalogStatus === 'loading' ? (
+        {isLoading ? (
           <div role="status" className="bg-white rounded-3xl border border-[#E5E8EB] p-12 text-center text-sm text-[#667085]">저장한 교재 정보를 불러오고 있습니다.</div>
-        ) : catalogStatus === 'error' ? (
-          <div role="alert" className="bg-white rounded-3xl border border-[#E5E8EB] p-12 text-center space-y-3">
-            <p className="text-sm font-bold text-[#191F28]">저장한 교재를 불러오지 못했습니다.</p>
-            <p className="break-words text-xs text-[#667085]">{catalogError}</p>
-            <button type="button" onClick={() => void refreshCatalog()} className="text-sm font-bold text-[#3182F6]">다시 시도</button>
-          </div>
+        ) : loadError ? (
+          <div role="alert" className="bg-white rounded-3xl border border-[#E5E8EB] p-12 text-center text-sm text-[#667085]">{loadError}</div>
         ) : bookmarkedBooks.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#E5E8EB] p-12 text-center space-y-4 shadow-sm">
             <Bookmark className="w-12 h-12 text-[#ADB5BD] mx-auto" />
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-[#191F28]">저장한 교재가 없습니다</h3>
-              <p className="text-xs text-[#8B95A1]">교재 카드의 저장 버튼을 눌러 추가할 수 있습니다.</p>
-            </div>
-            <button
-              onClick={() => navigateTo('/search')}
-              className="px-5 py-2.5 bg-[#3182F6] text-white font-bold text-xs rounded-2xl shadow-md"
-            >
-              교재 탐색하러 가기
-            </button>
+            <div className="space-y-1"><h3 className="text-base font-bold text-[#191F28]">저장한 교재가 없습니다</h3><p className="text-xs text-[#8B95A1]">교재 카드의 저장 버튼을 눌러 추가할 수 있습니다.</p></div>
+            <button onClick={() => navigateTo('/search')} className="px-5 py-2.5 bg-[#3182F6] text-white font-bold text-xs rounded-2xl shadow-md">교재 탐색하러 가기</button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {bookmarkedBooks.map(book => {
-              const bookLinks = links.filter(l => l.book_id === book.id);
-              return (
-                <div
-                  key={book.id}
-                  onClick={() => navigateTo(`/books/${book.id}`, { id: book.id })}
-                  className="bg-white rounded-3xl border border-[#E5E8EB] hover:border-[#3182F6] p-5 cursor-pointer transition-all space-y-3 relative shadow-sm hover:shadow-md"
-                >
-                  <button
-                    onClick={(e) => toggleBookmark(book.id, e)}
-                    className="absolute top-4 right-4 p-1.5 rounded-full bg-white hover:bg-[#F2F4F6] text-[#3182F6]"
-                  >
-                    <X className="w-4 h-4 text-[#8B95A1]" />
-                  </button>
-
-                  <div className="flex gap-3">
-                    <BookThumbnail src={book.thumbnail_url} alt={book.title} className="w-14 h-18 object-cover rounded-xl bg-[#F9FAFB] border border-[#E5E8EB] flex-shrink-0" />
-                    <div className="min-w-0 pr-6">
-                      <span className="text-[10px] font-bold text-[#1B64DA] bg-[#E8F3FF] px-1.5 py-0.5 rounded">
-                        {book.publisher}
-                      </span>
-                      <h3 className="font-bold text-[#191F28] text-sm truncate mt-1">
-                        {book.title}
-                      </h3>
-                      <p className="text-xs text-[#8B95A1]">
-                        {book.subject} ({book.grade})
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#F2F4F6] flex items-center justify-between text-xs text-[#6B7684]">
-                    <span>답지 <strong className="text-[#191F28]">{bookLinks.length}</strong>개</span>
-                    <span className="text-[#3182F6] font-bold flex items-center gap-0.5">
-                      바로 확인 <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
+            {bookmarkedBooks.map(book => (
+              <div key={book.id} onClick={() => navigateTo(`/books/${book.id}`, { id: book.id })}
+                className="bg-white rounded-3xl border border-[#E5E8EB] hover:border-[#3182F6] p-5 cursor-pointer transition-all space-y-3 relative shadow-sm hover:shadow-md">
+                <button onClick={event => toggleBookmark(book.id, event)} className="absolute top-4 right-4 p-1.5 rounded-full bg-white hover:bg-[#F2F4F6] text-[#3182F6]"><X className="w-4 h-4 text-[#8B95A1]" /></button>
+                <div className="flex gap-3">
+                  <BookThumbnail src={book.thumbnail_url} alt={book.title} className="w-14 h-18 object-cover rounded-xl bg-[#F9FAFB] border border-[#E5E8EB] flex-shrink-0" />
+                  <div className="min-w-0 pr-6"><span className="text-[10px] font-bold text-[#1B64DA] bg-[#E8F3FF] px-1.5 py-0.5 rounded">{book.publisher}</span><h3 className="font-bold text-[#191F28] text-sm truncate mt-1">{book.title}</h3><p className="text-xs text-[#8B95A1]">{book.subject} ({book.grade})</p></div>
                 </div>
-              );
-            })}
+                <div className="pt-2 border-t border-[#F2F4F6] flex items-center justify-between text-xs text-[#6B7684]">
+                  <span>답지 <strong className="text-[#191F28]">{linkCounts[book.id] ?? 0}</strong>개</span>
+                  <span className="text-[#3182F6] font-bold flex items-center gap-0.5">바로 확인 <ChevronRight className="w-3.5 h-3.5" /></span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
