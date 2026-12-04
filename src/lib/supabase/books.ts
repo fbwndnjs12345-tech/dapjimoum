@@ -31,6 +31,35 @@ export async function getBooks(): Promise<Book[]> {
   }
 }
 
+export const PUBLIC_BOOK_PAGE_SIZE = 24;
+
+export async function getBooksPage(offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): Promise<Book[]> {
+  const { data, error } = await supabase
+    .from('books').select('*')
+    .order('created_at', { ascending: false }).order('id', { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw error;
+  return (data ?? []) as Book[];
+}
+
+export async function searchBooksPage(filters: BookSearchFilters, offset = 0, limit = PUBLIC_BOOK_PAGE_SIZE): Promise<Book[]> {
+  const searchTerm = filters.title?.trim();
+  const escaped = searchTerm?.replace(/[\\\\%_]/g, '\\\\export async function createBook(book: BookInput): Promise<Book> {').replace(/[,()]/g, '\\\\export async function createBook(book: BookInput): Promise<Book> {');
+  let query = supabase.from('books').select('*');
+  if (searchTerm && escaped) query = query.or([
+    `title.ilike.%${escaped}%`, `publisher.ilike.%${escaped}%`, `subject.ilike.%${escaped}%`,
+    `grade.ilike.%${escaped}%`, `semester.ilike.%${escaped}%`, `series.ilike.%${escaped}%`, `edition.ilike.%${escaped}%`
+  ].join(','));
+  if (filters.publisher) query = query.eq('publisher', filters.publisher.trim());
+  if (filters.subject) query = query.eq('subject', filters.subject.trim());
+  if (filters.grade) query = query.eq('grade', filters.grade.trim());
+  if (filters.semester) query = query.eq('semester', filters.semester.trim());
+  if (filters.series) query = query.eq('series', filters.series.trim());
+  if (filters.edition) query = query.eq('edition', filters.edition.trim());
+  const { data, error } = await query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + limit - 1);
+  if (error) throw error;
+  return (data ?? []) as Book[];
+}
 export async function createBook(book: BookInput): Promise<Book> {
   const { data, error } = await supabase
     .from('books')
