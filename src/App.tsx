@@ -3,7 +3,12 @@ import type { Book, AnswerLink } from './types/book';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { AppStateContext } from './state/AppStateContext';
-import { HomePage, SearchPage, BookDetailPage, BookmarksPage, RedirectPage, LoginPage, AdminDashboard, AdminBooksList, AdminBookForm, AdminCsvImport } from './app/pages';
+import { HomePage, SearchPage, BookDetailPage, BookmarksPage, RedirectPage } from './app/pages';
+const LoginPage = lazy(() => import('./app/pages/admin').then(module => ({ default: module.LoginPage })));
+const AdminDashboard = lazy(() => import('./app/pages/admin').then(module => ({ default: module.AdminDashboard })));
+const AdminBooksList = lazy(() => import('./app/pages/admin').then(module => ({ default: module.AdminBooksList })));
+const AdminBookForm = lazy(() => import('./app/pages/admin').then(module => ({ default: module.AdminBookForm })));
+const AdminCsvImport = lazy(() => import('./app/pages/adminCsvImport').then(module => ({ default: module.AdminCsvImport })));
 import { AlertCircle, Trash2, CheckCircle2, X, Send, AlertTriangle, Sparkles } from 'lucide-react';
 import { updateSeoMetadata } from './lib/seo';
 import { SiteInfoPage } from './app/pages/siteInfo';
@@ -531,13 +536,13 @@ export default function App() {
           {['/about', '/privacy', '/terms', '/copyright', '/contact'].includes(currentRoute) && <SiteInfoPage route={currentRoute} />}
           {currentRoute.startsWith('/books/') && <BookDetailPage />}
           {currentRoute.startsWith('/go/') && <RedirectPage />}
-          {currentRoute === '/login' && <LoginPage />}
+          {currentRoute === '/login' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">로그인 화면을 불러오고 있습니다.</div>}><LoginPage /></Suspense>}
           {currentRoute.startsWith('/admin') && isAuthLoading && <div className="py-16 text-center text-xs text-[#8B95A1]">로그인 상태를 확인하고 있습니다.</div>}
-          {!isAuthLoading && isAdminLoggedIn && (currentRoute === '/admin' || currentRoute === '/admin/inbox') && <AdminDashboard />}
-          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'list' && <AdminBooksList />}
-          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'create' && <AdminBookForm mode="create" />}
-          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'edit' && <AdminBookForm mode="edit" />}
-          {!isAuthLoading && isAdminLoggedIn && currentRoute === '/admin/import' && <AdminCsvImport />}
+          {!isAuthLoading && isAdminLoggedIn && (currentRoute === '/admin' || currentRoute === '/admin/inbox') && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">관리자 화면을 불러오고 있습니다.</div>}><AdminDashboard /></Suspense>}
+          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'list' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">교재 관리 화면을 불러오고 있습니다.</div>}><AdminBooksList /></Suspense>}
+          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'create' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">교재 입력 화면을 불러오고 있습니다.</div>}><AdminBookForm mode="create" /></Suspense>}
+          {!isAuthLoading && isAdminLoggedIn && adminBookScreen === 'edit' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">교재 수정 화면을 불러오고 있습니다.</div>}><AdminBookForm mode="edit" /></Suspense>}
+          {!isAuthLoading && isAdminLoggedIn && currentRoute === '/admin/import' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">일괄 등록 화면을 불러오고 있습니다.</div>}><AdminCsvImport /></Suspense>}
           {!isAuthLoading && isAdminLoggedIn && currentRoute === '/admin/link-search' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">자동 검색 화면을 불러오고 있습니다.</div>}><AdminLinkSearchPage /></Suspense>}
           {!isAuthLoading && isAdminLoggedIn && currentRoute === '/admin/search-history' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">검색 기록을 불러오고 있습니다.</div>}><AdminSearchHistoryPage /></Suspense>}
           {!isAuthLoading && isAdminLoggedIn && currentRoute === '/admin/roles' && <Suspense fallback={<div role="status" className="py-16 text-center text-xs text-[#8B95A1]">관리자 권한을 불러오고 있습니다.</div>}><AdminRolesPage /></Suspense>}
