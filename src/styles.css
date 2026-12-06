@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: #191F28;
   background: #F4F5F7;
   font-synthesis: none;
@@ -101,3 +101,18 @@ header.sticky > div { height: 56px; }
 @media (min-width:1600px) { .book-grid { grid-template-columns:repeat(4,minmax(0,1fr)) !important; } }
 @media (max-width:380px) { .text-2xl { font-size:1.35rem; } .text-3xl { font-size:1.7rem; } }
 @media (min-width:768px) { .mobile-filter-panel { position:sticky; top:76px; max-height:calc(100dvh - 96px); overflow:auto; align-self:start; } .book-grid { align-content:start; } }
+
+
+/* Typography reset: SUIT Variable is the single UI typeface across native and utility components. */
+:root, html, body, #root,
+button, input, select, textarea, option,
+[role="button"], [role="tab"], [role="menuitem"],
+h1, h2, h3, h4, h5, h6, p, a, label, small, strong, em, span, li, dt, dd, th, td {
+  font-family: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-synthesis: none;
+}
+body { font-weight: 400; letter-spacing: -0.015em; }
+h1, h2 { font-weight: 750; letter-spacing: -0.035em; }
+h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.025em; }
+button, input, select, textarea { font-weight: 500; letter-spacing: -0.015em; }
+small, .text-xs, .text-sm { letter-spacing: -0.01em; }
