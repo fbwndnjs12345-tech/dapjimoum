@@ -315,70 +315,6 @@ export function BookDetailPage() {
           </div>
         </section>
 
-        {detailImages.length > 0 && <section aria-labelledby="book-gallery-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-4">
-          <div><h2 id="book-gallery-heading" className="text-base font-extrabold text-[#191F28]">교재 상세 이미지</h2><p className="mt-1 text-xs text-[#667085]">교재 구성과 내지·목차 이미지</p></div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{detailImages.map((item,index) => <figure key={item.id} className="overflow-hidden rounded-xl border border-[#EAECF0] bg-[#F9FAFB]">
-            <img src={item.image_url} alt={item.alt_text || book.title + ' 상세 이미지 ' + (index+1)} loading="lazy" referrerPolicy="no-referrer" className="h-auto max-h-[720px] w-full object-contain" onError={event => { event.currentTarget.style.display='none'; }} />
-            {item.caption && <figcaption className="px-3 py-2 text-xs text-[#667085]">{item.caption}</figcaption>}
-          </figure>)}</div>
-        </section>}
-
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.85fr)] gap-5 items-start">
-          <div className="space-y-5 min-w-0">
-            <section aria-labelledby="book-description-heading" className="rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="h-7 w-1 rounded-full bg-[#3182F6]" />
-                <h2 id="book-description-heading" className="text-base font-extrabold text-[#191F28]">교재 소개</h2>
-              </div>
-              {book.description?.trim() ? (
-                <p className="whitespace-pre-line text-sm leading-7 text-[#475467]">{book.description}</p>
-              ) : (
-                <p className="text-sm leading-7 text-[#98A2B3]">등록된 출판사 교재 소개가 없습니다. 확인되지 않은 설명은 임의로 표시하지 않습니다.</p>
-              )}
-            </section>
-
-            <section aria-labelledby="book-study-guide-heading" className="rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="h-7 w-1 rounded-full bg-[#12B76A]" />
-                <h2 id="book-study-guide-heading" className="text-base font-extrabold text-[#191F28]">학습 활용 팁</h2>
-              </div>
-              <p className="text-sm leading-7 text-[#475467]">{getSubjectStudyGuide(book.subject)}</p>
-              <p className="border-t border-[#F2F4F7] pt-3 text-xs leading-6 text-[#667085]">실제 단원 구성과 학습 목표는 교재 목차를 기준으로 확인하세요. 답지 이용 전에는 교재명과 판본, ISBN이 일치하는지 확인하는 것이 좋습니다.</p>
-            </section>
-          </div>
-
-          <aside className="rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="h-7 w-1 rounded-full bg-[#98A2B3]" />
-              <h2 className="text-base font-extrabold text-[#191F28]">도서 정보</h2>
-            </div>
-            <dl className="divide-y divide-[#EAECF0]">
-              {[
-                ['ISBN-13', book.isbn13 || '미등록'],
-                ['저자·편집', book.author || '미등록'],
-                ['출판사', book.publisher || '미등록'],
-                ['발행일', book.published_at ? new Date(book.published_at).toLocaleDateString('ko-KR') : '미등록'],
-                ['페이지 수', book.page_count ? `${book.page_count.toLocaleString('ko-KR')}쪽` : '미등록'],
-                ['정가', book.list_price ? `${book.list_price.toLocaleString('ko-KR')}원` : '미등록'],
-                ['교육과정', book.curriculum_revision || '미등록'],
-                ['판본', book.edition || '미등록'],
-                ['학년·학기', [book.grade, book.semester].filter(Boolean).join(' · ') || '미등록'],
-                ['등록일', book.created_at ? new Date(book.created_at).toLocaleDateString('ko-KR') : '미등록'],
-              ].map(([label, value]) => (
-                <div key={label} className="grid grid-cols-[88px_minmax(0,1fr)] gap-3 py-3 text-sm">
-                  <dt className="font-medium text-[#667085]">{label}</dt>
-                  <dd className={`break-words text-right font-semibold text-[#344054] ${label === 'ISBN-13' ? 'font-mono tracking-wide' : ''}`}>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {isHttpUrl(book.book_url) && (
-              <a href={book.book_url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-[#F2F4F7] px-4 py-3 text-sm font-bold text-[#344054] hover:bg-[#EAECF0] transition-colors">
-                원본 도서 정보 보기 <ExternalLink className="h-4 w-4" />
-              </a>
-            )}
-          </aside>
-        </div>
-
         {/* Answer Links List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
@@ -421,6 +357,29 @@ export function BookDetailPage() {
               ))}
             </div>
           )}
+        </div>
+
+
+        {detailImages.length > 0 && <section aria-labelledby="book-gallery-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-4">
+          <div><h2 id="book-gallery-heading" className="text-base font-extrabold text-[#191F28]">교재 상세 이미지</h2><p className="mt-1 text-xs text-[#667085]">교재 구성과 내지·목차 이미지</p></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{detailImages.map((item,index) => <figure key={item.id} className="overflow-hidden rounded-xl border border-[#EAECF0] bg-[#F9FAFB]">
+            <img src={item.image_url} alt={item.alt_text || book.title + ' 상세 이미지 ' + (index+1)} loading="lazy" referrerPolicy="no-referrer" className="h-auto max-h-[720px] w-full object-contain" onError={event => { event.currentTarget.style.display='none'; }} />
+            {item.caption && <figcaption className="px-3 py-2 text-xs text-[#667085]">{item.caption}</figcaption>}
+          </figure>)}</div>
+        </section>}
+
+        <div className="grid grid-cols-1 gap-5">
+          <article className="min-w-0">
+            <section aria-labelledby="book-description-heading" className="rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
+              <div className="flex items-center gap-2"><span className="h-7 w-1 rounded-full bg-[#3182F6]" /><h2 id="book-description-heading" className="text-base font-extrabold text-[#191F28]">교재 소개</h2></div>
+              {book.description?.trim() ? <p className="whitespace-pre-line text-sm leading-7 text-[#475467]">{book.description}</p> : <p className="text-sm leading-7 text-[#98A2B3]">등록된 출판사 교재 소개가 없습니다. 확인되지 않은 설명은 임의로 표시하지 않습니다.</p>}
+            </section>
+            <section aria-labelledby="book-study-guide-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
+              <div className="flex items-center gap-2"><span className="h-7 w-1 rounded-full bg-[#12B76A]" /><h2 id="book-study-guide-heading" className="text-base font-extrabold text-[#191F28]">학습 활용 팁</h2></div>
+              <p className="text-sm leading-7 text-[#475467]">{getSubjectStudyGuide(book.subject)}</p>
+              <p className="border-t border-[#F2F4F7] pt-3 text-xs leading-6 text-[#667085]">실제 단원 구성과 학습 목표는 교재 목차를 기준으로 확인하세요. 답지 이용 전에는 교재명과 판본, ISBN이 일치하는지 확인하는 것이 좋습니다.</p>
+            </section>
+          </article>
         </div>
 
         {relatedBooks.length > 0 && <section className="space-y-3" aria-labelledby="related-books-heading">
