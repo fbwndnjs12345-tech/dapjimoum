@@ -325,6 +325,11 @@ export function BookDetailPage() {
 
         </section>
 
+        <div className="flex flex-wrap items-center gap-2 sm:hidden">
+          {book.isbn13 && <span className="rounded-lg bg-white px-3 py-2 text-xs text-[#667085]">ISBN-13 <span className="font-mono tabular-nums font-semibold text-[#344054]">{book.isbn13}</span></span>}
+          {isHttpUrl(book.book_url) && <a href={book.book_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-xl border border-[#D0D5DD] bg-white px-3 py-2 text-xs font-bold text-[#344054]">출판사·서점에서 교재 확인 <ExternalLink className="h-3.5 w-3.5" /></a>}
+        </div>
+
         {/* Answer links are intentionally placed immediately below the book hero. */}
         <section className="detail-links space-y-4" aria-labelledby="answer-links-heading">
           <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
