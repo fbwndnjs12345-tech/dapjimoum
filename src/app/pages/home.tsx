@@ -33,16 +33,15 @@ export function HomePage() {
         }
 
         try {
-          const [{ getBooksPage }, { getPublicAnswerLinkCounts }] = await Promise.all([
+          const [{ getBooksPage, getBooksByIds }, { getPublicAnswerLinkCounts }] = await Promise.all([
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, counts] = await Promise.all([getBooksPage(0, 40), getPublicAnswerLinkCounts().catch(() => [])]);
-          const countsByBook = new Map(counts.map(item => [item.book_id, item.link_count] as const));
-          const prioritized = result
-            .filter(book => !isPlaceholderBook(book))
-            .sort((a, b) => (countsByBook.get(b.id) ?? 0) - (countsByBook.get(a.id) ?? 0) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-            .slice(0, 8);
+          const [counts, recentBooks] = await Promise.all([getPublicAnswerLinkCounts(), getBooksPage(0, 40)]);
+          const eligibleCounts = counts.filter(item => item.link_count > 0);
+          const prioritizedBooks = eligibleCounts.length ? await getBooksByIds(eligibleCounts.map(item => item.book_id)) : [];
+          const prioritizedIds = new Set(prioritizedBooks.map(book => book.id));
+          const prioritized = [...prioritizedBooks.filter(book => !isPlaceholderBook(book)).sort((a,b) => (counts.find(item => item.book_id === b.id)?.link_count ?? 0) - (counts.find(item => item.book_id === a.id)?.link_count ?? 0) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), ...recentBooks.filter(book => !isPlaceholderBook(book) && !prioritizedIds.has(book.id))].slice(0,8);
           if (isActive) { setHomeBooks(prioritized); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
@@ -63,7 +62,7 @@ export function HomePage() {
 
     return (
       <div className="home-shell flex flex-col gap-10 pb-20 pt-6">
-        <Hero query={searchQuery} onQueryChange={setSearchQuery} onSearch={() => navigateTo('/search')} suggestions={homeBooks.slice(0, 6).map(book => book.title)} />
+        <Hero query={searchQuery} onQueryChange={setSearchQuery} onSearch={() => navigateTo('/search')} suggestions={['마더텅', '쎈', '오투', '완자', 'EBS', '자이스토리']} />
         <SubjectNavigation books={homeBooks} status={isLoading ? 'loading' : loadError ? 'error' : 'success'} onViewAll={() => navigateTo('/search')} onSelect={(publisher) => { setPublisherFilter(publisher); navigateTo('/search'); }} />
 
         {/* Popular / Recommended Workbooks */}
