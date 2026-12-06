@@ -37,8 +37,13 @@ export function HomePage() {
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, counts] = await Promise.all([getBooksPage(0, 6), getPublicAnswerLinkCounts().catch(() => [])]);
-          if (isActive) { setHomeBooks(result.filter(book => !isPlaceholderBook(book))); setHomeLinkCounts(counts); setLoadError(''); }
+          const [result, counts] = await Promise.all([getBooksPage(0, 1000), getPublicAnswerLinkCounts().catch(() => [])]);
+          const countsByBook = new Map(counts.map(item => [item.book_id, item.link_count] as const));
+          const prioritized = result
+            .filter(book => !isPlaceholderBook(book))
+            .sort((a, b) => (countsByBook.get(b.id) ?? 0) - (countsByBook.get(a.id) ?? 0) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+            .slice(0, 8);
+          if (isActive) { setHomeBooks(prioritized); setHomeLinkCounts(counts); setLoadError(''); }
         } catch (error) {
           if (isActive) {
             setHomeBooks([]);
@@ -77,9 +82,9 @@ export function HomePage() {
             </button>
           </div>
 
-          <div className="book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <div className="book-grid home-book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {isLoading ? (
-              Array.from({ length: 6 }, (_, index) => (
+              Array.from({ length: 8 }, (_, index) => (
                 <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-[#E5E8EB] bg-white">
                   <div className="flex min-h-[210px] items-center justify-center bg-[#F7F8FA] p-5">
                     <div className="h-[190px] w-[145px] animate-pulse rounded-xl bg-[#E5E8EB]" />
