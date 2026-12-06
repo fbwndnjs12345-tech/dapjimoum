@@ -15,7 +15,7 @@ type BookCardProps = {
 
 export function BookCard({ book, linksCount, verifiedCount = 0, isBookmarked, onOpen, onToggleBookmark }: BookCardProps) {
   return (
-    <article onClick={onOpen} className="book-card group relative flex h-full cursor-pointer">
+    <article onClick={onOpen} className="book-card group relative flex h-full flex-col cursor-pointer">
       <button type="button" onClick={event => { event.stopPropagation(); onToggleBookmark(event); }} aria-label={isBookmarked ? '저장 목록에서 제거' : '교재 저장'} aria-pressed={isBookmarked} className="bookmark-button absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-[#6B7684] shadow-sm hover:text-[#1F8CE6]">
         {isBookmarked ? <BookmarkCheck className="h-[17px] w-[17px] fill-[#1F8CE6] text-[#1F8CE6]" /> : <Bookmark className="h-[17px] w-[17px]" />}
       </button>
