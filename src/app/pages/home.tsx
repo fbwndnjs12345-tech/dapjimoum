@@ -37,7 +37,7 @@ export function HomePage() {
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [result, counts] = await Promise.all([getBooksPage(0, 1000), getPublicAnswerLinkCounts().catch(() => [])]);
+          const [result, counts] = await Promise.all([getBooksPage(0, 40), getPublicAnswerLinkCounts().catch(() => [])]);
           const countsByBook = new Map(counts.map(item => [item.book_id, item.link_count] as const));
           const prioritized = result
             .filter(book => !isPlaceholderBook(book))
