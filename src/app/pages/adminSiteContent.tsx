@@ -92,7 +92,7 @@ export function AdminSiteContentPage() {
         </nav>
         <section className="min-w-0 space-y-4 rounded-2xl border border-[#E5E8EB] bg-white p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 className="font-bold text-[#191F28]">{currentPage.label}</h3><a href={currentPage.path} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#475467] underline">공개 페이지 보기 <ExternalLink className="h-3 w-3" /></a></div>
+            <div><h3 className="font-bold text-[#191F28]">{currentPage.label}</h3><a href={currentPage.path} target="_blank" rel="noopener noreferrer nofollow" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#475467] underline">공개 페이지 보기 <ExternalLink className="h-3 w-3" /></a></div>
             <span className="text-xs text-[#667085]">{body.length.toLocaleString()} / 50,000자</span>
           </div>
           {error && <p role="alert" className="rounded-xl border border-[#FDD8D5] bg-[#FFEEEC] p-3 text-sm text-[#B42318]">{error}</p>}
