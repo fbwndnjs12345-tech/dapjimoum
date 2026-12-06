@@ -233,7 +233,7 @@ export function BookDetailPage() {
     };
 
     return (
-      <div className="max-w-[1040px] mx-auto px-5 py-8 space-y-7">
+      <div className="detail-page mx-auto w-full max-w-[1080px] space-y-6 px-5 py-6 sm:py-8">
         <button
           onClick={() => navigateTo('/search')}
           className="inline-flex items-center gap-2 text-sm text-[#667085] hover:text-[#191F28] font-semibold transition-colors"
@@ -242,13 +242,13 @@ export function BookDetailPage() {
           교재 목록
         </button>
 
-        <section aria-labelledby="book-title" className="overflow-hidden rounded-3xl border border-[#E5E8EB] bg-white shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-[220px_minmax(0,1fr)] gap-6 sm:gap-8 p-5 sm:p-8">
+        <section aria-labelledby="book-title" className="detail-hero overflow-hidden rounded-3xl bg-white">
+          <div className="detail-hero-grid grid grid-cols-1 gap-6 p-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-8 sm:p-8">
             <div className="flex justify-center sm:justify-start">
               <BookThumbnail
                 src={book.thumbnail_url}
                 alt={book.title}
-                className="w-40 h-52 sm:w-full sm:h-[290px] object-contain rounded-2xl bg-[#F7F8FA] border border-[#E5E8EB] p-2"
+                className="detail-hero-cover h-52 w-40 rounded-xl object-contain sm:h-[290px] sm:w-full"
               />
             </div>
             <div className="min-w-0 flex flex-col gap-5">
@@ -273,7 +273,7 @@ export function BookDetailPage() {
               </div>
 
               <div className="space-y-2">
-                <h1 id="book-title" className="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#191F28]">{book.title}</h1>
+                <h1 id="book-title" className="detail-hero-title text-2xl font-extrabold leading-tight tracking-tight text-[#191F28] sm:text-3xl">{book.title}</h1>
                 {book.series && <p className="text-sm font-medium text-[#667085]">{book.series}</p>}
               </div>
 
@@ -315,10 +315,10 @@ export function BookDetailPage() {
           </div>
         </section>
 
-        {/* Answer Links List */}
-        <div className="space-y-4">
+        {/* Answer links are intentionally placed immediately below the book hero. */}
+        <section className="detail-links space-y-4" aria-labelledby="answer-links-heading">
           <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
-            <h2 className="text-lg font-bold text-[#191F28] flex items-center gap-2">
+            <h2 id="answer-links-heading" className="text-lg font-bold text-[#191F28] flex items-center gap-2">
               <LinkIcon className="w-5 h-5 text-[#3182F6]" /> 답지 연결 주소 목록
             </h2>
             <button
@@ -357,7 +357,7 @@ export function BookDetailPage() {
               ))}
             </div>
           )}
-        </div>
+        </section>
 
 
         {detailImages.length > 0 && <section aria-labelledby="book-gallery-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-4">
