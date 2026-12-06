@@ -71,7 +71,7 @@ export function HomePage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#191F28]">최근 등록된 교재</h2>
-              <p className="text-xs text-[#8B95A1] mt-0.5">최신 등록 교재를 먼저 보여드립니다.</p>
+              <p className="text-xs text-[#8B95A1] mt-0.5">답지 연결이 있는 교재를 우선하고, 같은 조건에서는 최근 등록순으로 보여드립니다.</p>
             </div>
             <button
               onClick={() => setIsRequestModalOpen(true)}
