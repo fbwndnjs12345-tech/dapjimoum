@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type BookThumbnailProps = { src?: string | null; alt: string; className: string; publisher?: string | null };
 
 export function BookThumbnail({ src, alt, className, publisher }: BookThumbnailProps) {
   const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
   const validSrc = Boolean(src?.trim()) && !failed;
 
   if (!validSrc) {
