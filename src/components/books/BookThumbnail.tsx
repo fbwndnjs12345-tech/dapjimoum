@@ -4,6 +4,7 @@ export type BookCoverSize = 'sm' | 'md' | 'lg';
 
 type BookCoverProps = {
   src?: string | null;
+  coverUrl?: string | null;
   alt: string;
   className: string;
   publisher?: string | null;
@@ -22,11 +23,12 @@ function getSubjectLabel(subject?: string | null): string {
   return value.split(/[\s·,/]+/).filter(Boolean)[0]?.slice(0, 5) || '교재';
 }
 
-export function BookCover({ src, alt, className, publisher, grade, subject, size = 'md' }: BookCoverProps) {
+export function BookCover({ src, coverUrl, alt, className, publisher, grade, subject, size = 'md' }: BookCoverProps) {
+  const imageUrl = coverUrl ?? src;
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (src?.trim() && !failed) {
-    return <img loading="lazy" decoding="async" referrerPolicy="no-referrer" src={src} alt={alt} onError={() => setFailed(true)} className={`book-cover-image book-cover-size-${size} object-cover transition-transform duration-300 group-hover:scale-[1.03] ${className}`} />;
+  useEffect(() => setFailed(false), [imageUrl]);
+  if (imageUrl?.trim() && !failed) {
+    return <img loading="lazy" decoding="async" referrerPolicy="no-referrer" src={imageUrl} alt={alt} onError={() => setFailed(true)} className={`book-cover-image book-cover-size-${size} object-cover transition-transform duration-300 group-hover:scale-[1.03] ${className}`} />;
   }
 
   const isCompact = size === 'sm';
