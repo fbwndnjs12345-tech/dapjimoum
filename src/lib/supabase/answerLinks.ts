@@ -110,13 +110,15 @@ export async function deleteAnswerLink(id: string): Promise<void> {
 }
 
 export async function recordAnswerLinkClick(linkId: string, clickId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('record_answer_link_click', {
-    p_link_id: linkId,
-    p_click_id: clickId
+  const { data, error } = await supabase.functions.invoke('record-answer-link-click', {
+    body: { link_id: linkId, click_id: clickId }
   });
 
   if (error) throw error;
-  return data as number;
+  if (!data?.success || !Number.isFinite(Number(data.click_count))) {
+    throw new Error(data?.error || '클릭 기록을 저장하지 못했습니다.');
+  }
+  return Number(data.click_count);
 }
 
 export type AnswerLinkCount = { book_id: string; link_count: number; click_count: number };
