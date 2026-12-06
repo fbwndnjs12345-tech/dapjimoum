@@ -5,6 +5,7 @@ import { ExternalLink, AlertCircle, Link as LinkIcon, ChevronRight, ArrowLeft, X
 import { useAppContext } from '../../state/useAppContext';
 import { AnswerLinkCard } from '../../components/books/AnswerLinkCard';
 import { BookThumbnail } from '../../components/books/BookThumbnail';
+import { BookCard } from '../../components/books/BookCard';
 import { updateSeoMetadata } from '../../lib/seo';
 import { isPlaceholderBook } from '../../lib/catalog';
 
@@ -470,20 +471,9 @@ export function BookmarksPage() {
             <button onClick={() => navigateTo('/search')} className="px-5 py-2.5 bg-[#3182F6] text-white font-bold text-xs rounded-2xl shadow-md">교재 탐색하러 가기</button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             {bookmarkedBooks.map(book => (
-              <div key={book.id} onClick={() => navigateTo(`/books/${book.id}`, { id: book.id })}
-                className="bg-white rounded-3xl border border-[#E5E8EB] hover:border-[#3182F6] p-5 cursor-pointer transition-all space-y-3 relative shadow-sm hover:shadow-md">
-                <button onClick={event => toggleBookmark(book.id, event)} className="absolute top-4 right-4 p-1.5 rounded-full bg-white hover:bg-[#F2F4F6] text-[#3182F6]"><X className="w-4 h-4 text-[#8B95A1]" /></button>
-                <div className="flex gap-3">
-                  <BookThumbnail src={book.thumbnail_url} alt={book.title} className="w-14 h-18 object-cover rounded-xl bg-[#F9FAFB] border border-[#E5E8EB] flex-shrink-0" />
-                  <div className="min-w-0 pr-6"><span className="text-[10px] font-bold text-[#1B64DA] bg-[#E8F3FF] px-1.5 py-0.5 rounded">{book.publisher}</span><h3 className="font-bold text-[#191F28] text-sm truncate mt-1">{book.title}</h3><p className="text-xs text-[#8B95A1]">{book.subject} ({book.grade})</p></div>
-                </div>
-                <div className="pt-2 border-t border-[#F2F4F6] flex items-center justify-between text-xs text-[#6B7684]">
-                  <span>답지 <strong className="text-[#191F28]">{linkCounts[book.id] ?? 0}</strong>개</span>
-                  <span className="text-[#3182F6] font-bold flex items-center gap-0.5">바로 확인 <ChevronRight className="w-3.5 h-3.5" /></span>
-                </div>
-              </div>
+              <BookCard key={book.id} book={book} linksCount={linkCounts[book.id] ?? 0} isBookmarked={true} onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={event => toggleBookmark(book.id, event)} />
             ))}
           </div>
         )}
