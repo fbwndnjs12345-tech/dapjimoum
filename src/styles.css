@@ -79,6 +79,8 @@ header.sticky > div { height: 56px; }
   .related-book-cover.book-cover-size-sm { width:56px !important; height:88px !important; }
   .book-card-content { min-width:0; display:flex; flex-direction:column; gap:6px; padding:0 !important; }
   .book-card-content h3 { min-height:0 !important; font-size:13px !important; line-height:1.42 !important; }
+  .book-card-content { gap:4px !important; }
+  .book-card-content .book-card-footer { margin-top:2px !important; }
   .book-card-content .book-description { display:none !important; }
   .book-card-content .book-card-footer { border:0 !important; padding-top:2px !important; }
   .book-card .bookmark-button { top:6px !important; right:6px !important; padding:5px !important; }
@@ -116,6 +118,7 @@ h1, h2, h3, h4, h5, h6, p, a, label, small, strong, em, span, li, dt, dd, th, td
   font-family: "SUIT Variable", "SUIT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
   font-synthesis: none;
 }
+.font-mono, .font-mono * { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important; }
 body { font-weight: 400; letter-spacing: -0.015em; }
 h1, h2 { font-weight: 750; letter-spacing: -0.035em; }
 h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.025em; }
