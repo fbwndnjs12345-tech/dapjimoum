@@ -14,8 +14,7 @@ export function Header({ navigateTo, currentRoute, bookmarks, onRequestBook }: H
     <header className="sticky top-0 z-50 h-14">
       <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
         <button type="button" onClick={() => navigateTo('/')} className="flex items-center gap-2 text-left">
-          <span className="grid h-8 w-8 place-items-center rounded-[11px] bg-[#191F28] text-sm font-black text-white">답</span>
-          <span className="text-[17px] font-extrabold tracking-[-.04em] text-[#191F28]">답지모음</span>
+          <span className="text-[18px] font-bold tracking-[-.035em] text-[#191F28]">답지모음</span>
         </button>
         <nav aria-label="주요 메뉴" className="flex items-center gap-1 sm:gap-2">
           <button type="button" onClick={() => navigateTo('/search')} aria-label="교재 검색" aria-current={currentRoute === '/search' ? 'page' : undefined} className={`grid h-10 w-10 place-items-center rounded-full hover:bg-[#F1F3F6] ${currentRoute === '/search' ? 'text-[#1F8CE6]' : 'text-[#4E5968]'}`}>
