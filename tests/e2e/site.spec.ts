@@ -22,7 +22,7 @@ test.describe('답지모음 공개 서비스', () => {
 
   test('검색창이 빈 값과 검색 결과 0건을 안전하게 처리한다', async ({ page }) => {
     await page.goto('/search');
-    const search = page.getByRole('searchbox', { name: '교재 검색어' });
+    const search = page.getByRole('searchbox', { name: '교재 검색' });
     await expect(search).toBeVisible();
     await search.fill('');
     await expect(page.getByRole('heading', { name: /교재 탐색/ })).toBeVisible();
@@ -33,7 +33,7 @@ test.describe('답지모음 공개 서비스', () => {
 
   test('검색 입력의 HTML 및 스크립트 문자열이 DOM으로 실행되지 않는다', async ({ page }) => {
     await page.goto('/search');
-    const search = page.getByRole('searchbox', { name: '교재 검색어' });
+    const search = page.getByRole('searchbox', { name: '교재 검색' });
     await search.fill('<img src=x onerror=window.__dapjiXss=1><script>window.__dapjiXss=2</script>');
     await page.waitForTimeout(800);
 
@@ -45,7 +45,7 @@ test.describe('답지모음 공개 서비스', () => {
 
   test('검색어의 특수문자·긴 입력이 화면을 깨뜨리지 않는다', async ({ page }) => {
     await page.goto('/search');
-    const search = page.getByRole('searchbox', { name: '교재 검색어' });
+    const search = page.getByRole('searchbox', { name: '교재 검색' });
     for (const value of ['수학(상)', 'A_B', '50%', '백슬래시\\문자', '!@#$%^&*()', '가'.repeat(180)]) {
       await search.fill(value);
       await expect(search).toHaveValue(value);
@@ -145,11 +145,11 @@ test.describe('답지모음 공개 서비스', () => {
   test('모바일에서 가로 스크롤과 화면 밖 검색 입력이 발생하지 않는다', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/search');
-    await expect(page.getByRole('searchbox', { name: '교재 검색어' })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: '교재 검색' })).toBeVisible();
     const metrics = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
-      inputRight: document.querySelector<HTMLInputElement>('[aria-label="교재 검색어"]')?.getBoundingClientRect().right ?? 0,
+      inputRight: document.querySelector<HTMLInputElement>('[aria-label="교재 검색"]')?.getBoundingClientRect().right ?? 0,
     }));
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.viewport + 1);
     expect(metrics.inputRight).toBeLessThanOrEqual(metrics.viewport + 1);
