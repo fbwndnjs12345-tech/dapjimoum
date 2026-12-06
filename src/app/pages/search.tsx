@@ -166,7 +166,7 @@ export function SearchPage() {
           <SearchFilters publisherBooks={publisherFacetBooks} subjectBooks={subjectFacetBooks} gradeBooks={gradeFacetBooks} semesterBooks={semesterFacetBooks} dataStatus={isLoading ? 'loading' : loadError ? 'error' : 'success'} searchQuery={searchQuery} setSearchQuery={setSearchQuery} publisherFilter={publisherFilter} setPublisherFilter={setPublisherFilter} subjectFilter={subjectFilter} setSubjectFilter={setSubjectFilter} gradeFilter={gradeFilter} setGradeFilter={setGradeFilter} semesterFilter={semesterFilter} setSemesterFilter={setSemesterFilter} onReset={() => { setPageOffset(0); setSearchQuery(''); setSubjectFilter('전체'); setGradeFilter('전체'); setSemesterFilter('전체'); setPublisherFilter('전체'); }} />
 
           {/* Right Results Grid */}
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-1">
             {isLoading ? (
               <div className="bg-white rounded-3xl border border-[#E5E8EB] p-12 text-center space-y-4 shadow-sm">
                 <span className="inline-block w-8 h-8 border-2 border-[#E5E8EB] border-t-[#3182F6] rounded-full animate-spin" />
