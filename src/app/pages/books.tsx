@@ -14,6 +14,10 @@ function isHttpUrl(value?: string | null): value is string {
   try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; }
 }
 
+function formatBookDescription(value: string): string {
+  return value.replace(/\\s*(?=(?:\\d+[.)]|[•▶])\\s*)/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+}
+
 function getSubjectStudyGuide(subject?: string) {
   const value = (subject || '').toLowerCase();
   if (/수학|math/.test(value)) return '개념을 이해한 뒤 예제 풀이 과정을 따라가고, 유사 문제를 스스로 풀어 보세요. 오답은 계산 실수, 개념 이해 부족, 풀이 전략의 문제로 나누어 다시 확인하는 것이 좋습니다.';
@@ -284,7 +288,6 @@ export function BookDetailPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {[
-                  ['ISBN-13', book.isbn13 || '정보 없음'],
                   ['저자·편집', book.author || '정보 없음'],
                   ['발행일', book.published_at ? new Date(book.published_at).toLocaleDateString('ko-KR') : '정보 없음'],
                 ].map(([label, value]) => (
@@ -296,12 +299,13 @@ export function BookDetailPage() {
               </div>
 
               {isHttpUrl(book.book_url) ? (
-                <div>
+                <div className="hidden sm:block">
                   <a href={book.book_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-xl border border-[#D0D5DD] px-4 py-2.5 text-sm font-bold text-[#344054] hover:bg-[#F9FAFB] transition-colors">
                     출판사·서점에서 교재 확인 <ExternalLink className="h-4 w-4" />
                   </a>
                 </div>
               ) : null}
+              {book.isbn13 && <div className="hidden sm:block rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs text-[#667085]">ISBN-13 <span className="font-mono tabular-nums font-semibold text-[#344054]">{book.isbn13}</span></div>}
               <div className="grid grid-cols-3 divide-x divide-[#EAECF0] border-t border-[#EAECF0] bg-[#FCFCFD]">
                 <div className="px-2 py-3 text-center">
                   <div className="text-[11px] text-[#667085]">답지 자료</div>
@@ -348,7 +352,11 @@ export function BookDetailPage() {
           ) : bookLinks.length === 0 ? (
             <div className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-3">
               <p className="text-sm font-bold text-[#191F28]">등록된 답지 링크가 아직 없습니다.</p>
-              <p className="text-xs text-[#8B95A1]">현재 공개된 답지 링크가 없습니다.</p>
+              <p className="text-xs text-[#8B95A1]">현재 공개된 답지 링크가 없습니다. 아래 검색 버튼으로 다른 공개 자료도 확인할 수 있습니다.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <a href={"https://www.google.com/search?q=" + encodeURIComponent(book.title + " 답지")} target="_blank" rel="noopener noreferrer nofollow" className="rounded-xl border border-[#D0D5DD] px-4 py-2 text-xs font-bold text-[#344054]">구글에서 답지 바로 검색 <ExternalLink className="ml-1 inline h-3.5 w-3.5" /></a>
+                <a href={"https://search.naver.com/search.naver?query=" + encodeURIComponent(book.title + " 답지")} target="_blank" rel="noopener noreferrer nofollow" className="rounded-xl border border-[#D0D5DD] px-4 py-2 text-xs font-bold text-[#344054]">네이버에서 답지 바로 검색 <ExternalLink className="ml-1 inline h-3.5 w-3.5" /></a>
+              </div>
               <button
                 onClick={() => setIsRequestModalOpen(true)}
                 className="px-4 py-2 bg-[#3182F6] text-white font-bold text-xs rounded-2xl"
@@ -378,7 +386,7 @@ export function BookDetailPage() {
           <article className="min-w-0">
             <section aria-labelledby="book-description-heading" className="rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
               <div className="flex items-center gap-2"><span className="h-7 w-1 rounded-full bg-[#3182F6]" /><h2 id="book-description-heading" className="text-base font-extrabold text-[#191F28]">교재 소개</h2></div>
-              {book.description?.trim() ? <p className="whitespace-pre-line text-sm leading-7 text-[#475467]">{book.description}</p> : <p className="text-sm leading-7 text-[#98A2B3]">등록된 출판사 교재 소개가 없습니다. 확인되지 않은 설명은 임의로 표시하지 않습니다.</p>}
+              {book.description?.trim() ? <p className="whitespace-pre-line text-sm leading-7 text-[#475467]">{formatBookDescription(book.description)}</p> : <p className="text-sm leading-7 text-[#98A2B3]">등록된 출판사 교재 소개가 없습니다. 확인되지 않은 설명은 임의로 표시하지 않습니다.</p>}
             </section>
             <section aria-labelledby="book-study-guide-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-3">
               <div className="flex items-center gap-2"><span className="h-7 w-1 rounded-full bg-[#12B76A]" /><h2 id="book-study-guide-heading" className="text-base font-extrabold text-[#191F28]">학습 활용 팁</h2></div>
