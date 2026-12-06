@@ -382,6 +382,11 @@ export function BookDetailPage() {
           </article>
         </div>
 
+        <div className="detail-sticky-cta">
+          <button type="button" onClick={() => { const firstAvailable = bookLinks.find(link => link.health_status !== 'broken' && link.health_status !== 'invalid_pdf' && isHttpUrl(link.url)); if (firstAvailable) handleAnswerLinkOpen(firstAvailable); else if (bookLinks.length === 0) setIsRequestModalOpen(true); else document.getElementById('answer-links-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="w-full rounded-full bg-[#1E6BFF] py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#1E6BFF]/20 active:scale-[.98]">
+            {bookLinks.some(link => link.health_status !== 'broken' && link.health_status !== 'invalid_pdf' && isHttpUrl(link.url)) ? '바로 답지 보러가기' : bookLinks.length === 0 ? '답지 등록 요청하기' : '답지 목록 확인하기'}
+          </button>
+        </div>
         {relatedBooks.length > 0 && <section className="space-y-3" aria-labelledby="related-books-heading">
           <h2 id="related-books-heading" className="text-base font-bold text-[#191F28]">관련 교재</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
