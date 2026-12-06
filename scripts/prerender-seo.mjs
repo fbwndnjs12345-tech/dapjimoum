@@ -132,7 +132,7 @@ if (supabaseUrl && anonKey) {
   try {
     [books, links] = await Promise.all([
       fetchRows('books', 'id,title,publisher,subject,grade,semester,series,edition,description,thumbnail_url,book_url,isbn13,author,published_at,page_count,list_price,cover_image_source,curriculum_revision,created_at,updated_at'),
-      fetchRows('answer_links', 'id,book_id,title,url,source_name,verified,last_checked_at,created_at')
+      fetchRows('answer_links', 'id,book_id,title,url,source_name,verified,health_status,last_checked_at,created_at')
     ]);
   } catch (error) {
     console.warn(`SEO: Supabase data could not be read during prerender; no book pages were generated (${error.message}).`);
