@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Filter, X } from 'lucide-react';
 import type { Book } from '../../types/book';
 
@@ -58,6 +58,9 @@ export function SearchFilters({
     return groups;
   }, [grades.options]);
   const activeGrades = groupedGrades.get(activeSchoolGroup) ?? [];
+  useEffect(() => {
+    if (gradeFilter !== '전체') setActiveSchoolGroup(getSchoolGroup(gradeFilter));
+  }, [gradeFilter]);
 
   return (
     <aside className="mobile-filter-panel h-fit space-y-5 rounded-3xl border border-[#E5E8EB] bg-white p-5 shadow-sm" aria-label="교재 검색 필터">
