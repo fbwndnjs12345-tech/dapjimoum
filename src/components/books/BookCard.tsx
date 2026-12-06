@@ -1,7 +1,7 @@
 import { Bookmark, BookmarkCheck, ChevronRight } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { Book } from '../../types/book';
-import { BookThumbnail } from './BookThumbnail';
+import { BookCover } from './BookThumbnail';
 
 type BookCardProps = {
   book: Book;
@@ -20,7 +20,7 @@ export function BookCard({ book, linksCount, verifiedCount = 0, isBookmarked, on
         {isBookmarked ? <BookmarkCheck className="h-[17px] w-[17px] fill-[#1F8CE6] text-[#1F8CE6]" /> : <Bookmark className="h-[17px] w-[17px]" />}
       </button>
       <div className="book-cover-stage flex min-h-[218px] items-center justify-center px-5 py-5">
-        <BookThumbnail src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} className="h-[190px] w-[138px] object-cover aspect-[1/1.38]" />
+        <div className="flex h-full w-full items-center justify-center md:hidden"><BookCover size="sm" src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} className="h-[108px] w-[64px] object-cover" /></div><div className="hidden h-full w-full items-center justify-center md:flex"><BookCover size="md" src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} className="h-[190px] w-[138px] object-cover aspect-[1/1.38]" /></div>
       </div>
       <div className="book-card-content flex flex-1 flex-col gap-2.5 p-4">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -31,7 +31,7 @@ export function BookCard({ book, linksCount, verifiedCount = 0, isBookmarked, on
           <a href={`/books/${encodeURIComponent(book.id)}/`} onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(); }} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F8CE6]">{book.title}</a>
         </h3>
         <div className="book-card-footer mt-auto flex items-center justify-between gap-2 pt-2 text-[11px] font-semibold text-[#6B7684]">
-          <span>답지 <strong className="text-[#1F8CE6]">{linksCount}</strong>개{verifiedCount > 0 ? <span className="ml-1 text-[#1F8CE6]">· 확인됨</span> : null}</span>
+          <span className={linksCount > 0 ? "text-[#1F8CE6]" : "text-[#4E5968]"}>{linksCount > 0 ? <>답지 바로가기 <strong>{linksCount}개</strong></> : "답지 검색 지원"}{verifiedCount > 0 ? <span className="ml-1 text-[#1F8CE6]">· 확인됨</span> : null}</span>
           <span className="flex shrink-0 items-center gap-0.5 font-bold text-[#1F8CE6]">확인 <ChevronRight className="h-3.5 w-3.5" /></span>
         </div>
       </div>
