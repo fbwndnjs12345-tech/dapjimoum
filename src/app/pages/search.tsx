@@ -138,7 +138,7 @@ export function SearchPage() {
     }, [publisherFilter, subjectFilter, gradeFilter, semesterFilter, publisherFacetBooks, subjectFacetBooks, gradeFacetBooks, semesterFacetBooks, setPublisherFilter, setSubjectFilter, setGradeFilter, setSemesterFilter]);
 
     return (
-      <div className="mx-auto w-full max-w-[1180px] space-y-6 px-5 py-6 sm:py-8">
+      <div className="search-page mx-auto w-full max-w-[1180px] space-y-6 px-4 py-6 sm:px-5 sm:py-8">
         {/* Header & Sort */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2F4F6] pb-5">
           <div>
