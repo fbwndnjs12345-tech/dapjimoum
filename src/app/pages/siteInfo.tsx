@@ -36,6 +36,7 @@ export function SiteInfoPage({ route }: SiteInfoPageProps) {
             {isList ? <ul className="list-disc space-y-1 pl-5">{content.map((line,i)=><li key={i}>{line.slice(2)}</li>)}</ul> : content.map((line,i)=><p key={i}>{line}</p>)}
           </section>;
         })}
+        {route === '/contact' && contactEmail && <section className="mt-6 rounded-2xl border border-[#E5E8EB] p-5"><div className="flex items-center gap-2 font-bold text-[#191F28]"><Mail className="h-5 w-5" /> 공식 문의 이메일</div><p className="mt-2"><a className="font-semibold text-[#1B64DA] underline" href={`mailto:${contactEmail}`}>{contactEmail}</a></p></section>}
       </div>
     </article>;
   }
