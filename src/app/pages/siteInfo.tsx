@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Mail, ShieldCheck, ExternalLink } from 'lucide-react';
 import { supabase } from '../../lib/supabase/client';
+import { SITE_POLICY_EFFECTIVE_DATE } from '../../lib/sitePolicy';
 
 type SiteInfoPageProps = { route: string };
 
-const updatedDate = '2026년 12월 7일';
+const updatedDate = SITE_POLICY_EFFECTIVE_DATE;
 
 export function SiteInfoPage({ route }: SiteInfoPageProps) {
   const [editablePage, setEditablePage] = useState<{ title: string; body: string; updated_at: string } | null>(null);
