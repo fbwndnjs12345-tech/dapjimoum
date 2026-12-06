@@ -138,7 +138,7 @@ export function SearchPage() {
     }, [publisherFilter, subjectFilter, gradeFilter, semesterFilter, publisherFacetBooks, subjectFacetBooks, gradeFacetBooks, semesterFacetBooks, setPublisherFilter, setSubjectFilter, setGradeFilter, setSemesterFilter]);
 
     return (
-      <div className="max-w-[1100px] mx-auto px-5 py-8 space-y-6">
+      <div className="mx-auto w-full max-w-[1180px] space-y-6 px-5 py-6 sm:py-8">
         {/* Header & Sort */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2F4F6] pb-5">
           <div>
@@ -162,7 +162,7 @@ export function SearchPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
           <SearchFilters publisherBooks={publisherFacetBooks} subjectBooks={subjectFacetBooks} gradeBooks={gradeFacetBooks} semesterBooks={semesterFacetBooks} dataStatus={isLoading ? 'loading' : loadError ? 'error' : 'success'} searchQuery={searchQuery} setSearchQuery={setSearchQuery} publisherFilter={publisherFilter} setPublisherFilter={setPublisherFilter} subjectFilter={subjectFilter} setSubjectFilter={setSubjectFilter} gradeFilter={gradeFilter} setGradeFilter={setGradeFilter} semesterFilter={semesterFilter} setSemesterFilter={setSemesterFilter} onReset={() => { setPageOffset(0); setSearchQuery(''); setSubjectFilter('전체'); setGradeFilter('전체'); setSemesterFilter('전체'); setPublisherFilter('전체'); }} />
 
           {/* Right Results Grid */}
@@ -209,7 +209,7 @@ export function SearchPage() {
               </div>
             ) : (
               <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {displayedBooks.map(book => {
                   const bookLinks = linkCounts.find(item => item.book_id === book.id);
                   const isBookmarked = bookmarks.includes(book.id);
