@@ -22,8 +22,9 @@ function responseJson(body: Record<string, unknown>, status: number, origin: str
   });
 }
 
-async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+async function hashIp(value: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -58,7 +59,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const { data: allowed, error: rateError } = await admin.rpc("consume_submission_rate_limit", {
-      p_ip_hash: await sha256(ip), p_limit: 4, p_window_seconds: 900,
+      p_ip_hash: await hashIp(ip, serviceRoleKey), p_limit: 4, p_window_seconds: 900,
     });
     if (rateError) throw rateError;
     if (!allowed) return responseJson({ error: "요청이 너무 많습니다. 15분 후 다시 시도해 주세요." }, 429, origin);
