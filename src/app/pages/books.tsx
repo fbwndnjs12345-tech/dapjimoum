@@ -15,7 +15,7 @@ function isHttpUrl(value?: string | null): value is string {
 }
 
 function formatBookDescription(value: string): string {
-  return value.replace(/\\s*(?=(?:\\d+[.)]|[•▶])\\s*)/g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+  return value.replace(/\s*(?=(?:\d+[.)]|[•▶])\s*)/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 function getSubjectStudyGuide(subject?: string) {
