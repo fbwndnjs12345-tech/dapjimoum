@@ -4,7 +4,7 @@ import { ExternalLink, AlertCircle, Link as LinkIcon, ArrowLeft, HelpCircle, Boo
 
 import { useAppContext } from '../../state/useAppContext';
 import { AnswerLinkCard } from '../../components/books/AnswerLinkCard';
-import { BookThumbnail } from '../../components/books/BookThumbnail';
+import { BookCover } from '../../components/books/BookThumbnail';
 import { BookCard } from '../../components/books/BookCard';
 import { updateSeoMetadata } from '../../lib/seo';
 import { isPlaceholderBook } from '../../lib/catalog';
@@ -246,7 +246,8 @@ export function BookDetailPage() {
         <section aria-labelledby="book-title" className="detail-hero overflow-hidden rounded-3xl bg-white">
           <div className="detail-hero-grid grid grid-cols-1 gap-6 p-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-8 sm:p-8">
             <div className="flex justify-center sm:justify-start">
-              <BookThumbnail
+              <BookCover
+                size="lg"
                 src={book.thumbnail_url}
                 alt={book.title}
                 className="detail-hero-cover h-52 w-40 rounded-xl object-contain sm:h-[290px] sm:w-full"
@@ -286,7 +287,7 @@ export function BookDetailPage() {
                 ].map(([label, value]) => (
                   <div key={label} className="min-w-0 rounded-xl bg-[#F8FAFC] px-3 py-3">
                     <div className="text-[11px] font-semibold text-[#667085]">{label}</div>
-                    <div className={`mt-1 text-sm font-bold text-[#344054] break-words ${label === 'ISBN-13' ? 'font-mono' : ''}`}>{value}</div>
+                    <div className={`mt-1 min-w-0 text-[13px] font-bold text-[#344054] ${label === 'ISBN-13' ? 'font-mono whitespace-nowrap tabular-nums tracking-[-.04em]' : 'break-words'}`}>{value}</div>
                   </div>
                 ))}
               </div>
@@ -300,20 +301,7 @@ export function BookDetailPage() {
               ) : null}
             </div>
           </div>
-          <div className="grid grid-cols-3 divide-x divide-[#EAECF0] border-t border-[#EAECF0] bg-[#FCFCFD]">
-            <div className="px-3 py-4 text-center">
-              <div className="text-xs text-[#667085]">답지 자료</div>
-              <div className="mt-1 text-lg font-extrabold text-[#191F28]">{bookLinks.length}<span className="ml-1 text-xs font-semibold">개</span></div>
-            </div>
-            <div className="px-3 py-4 text-center">
-              <div className="text-xs text-[#667085]">페이지</div>
-              <div className="mt-1 text-lg font-extrabold text-[#191F28]">{book.page_count ? book.page_count.toLocaleString('ko-KR') : '—'}<span className="ml-1 text-xs font-semibold">{book.page_count ? '쪽' : ''}</span></div>
-            </div>
-            <div className="px-3 py-4 text-center">
-              <div className="text-xs text-[#667085]">정가</div>
-              <div className="mt-1 text-lg font-extrabold text-[#191F28]">{book.list_price ? `${book.list_price.toLocaleString('ko-KR')}원` : '—'}</div>
-            </div>
-          </div>
+
         </section>
 
         {/* Answer links are intentionally placed immediately below the book hero. */}
@@ -395,11 +383,14 @@ export function BookDetailPage() {
               key={relatedBook.id}
               href={`/books/${encodeURIComponent(relatedBook.id)}/`}
               onClick={event => { event.preventDefault(); navigateTo(`/books/${relatedBook.id}`, { id: relatedBook.id }); }}
-              className="bg-white rounded-2xl border border-[#E5E8EB] p-4 hover:border-[#3182F6] transition-colors"
+              className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#E8EBEF] bg-white p-3 transition-colors hover:border-[#B9D8F3] hover:bg-[#FBFDFF]"
             >
-              <span className="text-[10px] font-bold text-[#6B7684]">{relatedBook.publisher} · {relatedBook.subject}</span>
-              <span className="mt-1 block text-sm font-bold text-[#191F28]">{relatedBook.title}</span>
-              <span className="mt-1 block text-xs text-[#8B95A1]">{relatedBook.grade} {relatedBook.semester}</span>
+              <BookCover size="sm" src={relatedBook.thumbnail_url} alt={relatedBook.title} publisher={relatedBook.publisher} grade={relatedBook.grade} subject={relatedBook.subject} className="h-[88px] w-[56px] shrink-0 object-cover" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[10px] font-semibold text-[#6B7684]">{[relatedBook.publisher, relatedBook.subject].filter(Boolean).join(' · ')}</span>
+                <span className="mt-1 line-clamp-2 block text-[13px] font-extrabold leading-[1.4] text-[#191F28]">{relatedBook.title}</span>
+                <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#1F8CE6]">답지 확인 <span aria-hidden="true">›</span></span>
+              </span>
             </a>)}
           </div>
         </section>}
