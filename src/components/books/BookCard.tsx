@@ -22,7 +22,7 @@ export function BookCard({ book, linksCount, verifiedCount = 0, isBookmarked, on
       <div className="book-cover-stage flex min-h-[218px] items-center justify-center px-5 py-5">
         <div className="flex h-full w-full items-center justify-center md:hidden"><BookCover size="sm" src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} className="h-[108px] w-[64px] object-cover" /></div><div className="hidden h-full w-full items-center justify-center md:flex"><BookCover size="md" src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} className="h-[190px] w-[138px] object-cover aspect-[1/1.38]" /></div>
       </div>
-      <div className="book-card-content flex flex-1 flex-col gap-2.5 p-4">
+      <div className="book-card-content flex flex-1 flex-col gap-2 p-4">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="book-meta-tag max-w-full truncate px-2 py-1 text-[10px] font-semibold">{book.publisher || '출판사 미등록'}</span>
           <span className="rounded-md bg-[#F1F3F6] px-2 py-1 text-[10px] font-semibold text-[#6B7684]">{book.grade || '학년 미등록'}</span>
