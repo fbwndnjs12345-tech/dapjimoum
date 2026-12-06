@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AnswerLink, Book } from '../../types/book';
-import { ExternalLink, AlertCircle, Link as LinkIcon, ChevronRight, ArrowLeft, X, HelpCircle, Bookmark } from 'lucide-react';
+import { ExternalLink, AlertCircle, Link as LinkIcon, ArrowLeft, HelpCircle, Bookmark } from 'lucide-react';
 
 import { useAppContext } from '../../state/useAppContext';
 import { AnswerLinkCard } from '../../components/books/AnswerLinkCard';
