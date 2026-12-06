@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 
-type FooterProps = { navigateTo: (path: string) => void };
+type FooterProps = { navigateTo: (path: string) => void; onRequestBook: () => void };
 
 const footerLinks = [
   { href: '/about', label: '서비스 소개' },
@@ -10,7 +10,7 @@ const footerLinks = [
   { href: '/contact', label: '문의 및 오류 신고' },
 ];
 
-export function Footer({ navigateTo }: FooterProps) {
+export function Footer({ navigateTo, onRequestBook }: FooterProps) {
   const handleInternalLink = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -28,6 +28,7 @@ export function Footer({ navigateTo }: FooterProps) {
         </div>
         <nav aria-label="사이트 정보" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold">
           {footerLinks.map(link => <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="underline-offset-4 hover:text-[#191F28] hover:underline">{link.label}</a>)}
+          <button type="button" onClick={onRequestBook} className="font-semibold underline-offset-4 hover:text-[#191F28] hover:underline">교재 요청</button>
           <a href="/bookmarks" onClick={event => handleInternalLink(event, '/bookmarks')} className="underline-offset-4 hover:text-[#191F28] hover:underline">저장한 교재</a>
         </nav>
       </div>
