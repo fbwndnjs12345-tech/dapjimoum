@@ -79,9 +79,19 @@ export function HomePage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {isLoading ? (
-              <div className="sm:col-span-2 md:col-span-3 rounded-3xl border border-[#E5E8EB] bg-white p-8 text-center text-sm text-[#8B95A1]">
-                교재 목록을 불러오고 있습니다.
-              </div>
+              Array.from({ length: 6 }, (_, index) => (
+                <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-[#E5E8EB] bg-white">
+                  <div className="flex min-h-[210px] items-center justify-center bg-[#F7F8FA] p-5">
+                    <div className="h-[190px] w-[145px] animate-pulse rounded-xl bg-[#E5E8EB]" />
+                  </div>
+                  <div className="space-y-3 p-4">
+                    <div className="h-4 w-24 animate-pulse rounded bg-[#E5E8EB]" />
+                    <div className="h-5 w-4/5 animate-pulse rounded bg-[#E5E8EB]" />
+                    <div className="h-3 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
+                    <div className="mt-4 h-8 animate-pulse rounded border-t border-[#F2F4F6] bg-[#F9FAFB]" />
+                  </div>
+                </div>
+              ))
             ) : loadError ? (
               <div role="alert" className="sm:col-span-2 md:col-span-3 rounded-3xl border border-[#E5E8EB] bg-white p-8 text-center text-sm text-[#667085]">
                 교재 정보를 불러오지 못했습니다. {loadError}
