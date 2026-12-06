@@ -27,13 +27,8 @@ export function Footer({ navigateTo }: FooterProps) {
           <p>© 2026 답지모음. All rights reserved.</p>
         </div>
         <nav aria-label="사이트 정보" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold">
-          {footerLinks.map(link => (
-            <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="underline-offset-4 hover:text-[#191F28] hover:underline">
-              {link.label}
-            </a>
-          ))}
+          {footerLinks.map(link => <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="underline-offset-4 hover:text-[#191F28] hover:underline">{link.label}</a>)}
           <a href="/bookmarks" onClick={event => handleInternalLink(event, '/bookmarks')} className="underline-offset-4 hover:text-[#191F28] hover:underline">저장한 교재</a>
-          <a href="/login" onClick={event => handleInternalLink(event, '/login')} className="underline-offset-4 hover:text-[#191F28] hover:underline">관리자 로그인</a>
         </nav>
       </div>
     </footer>
