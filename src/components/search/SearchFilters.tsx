@@ -50,6 +50,7 @@ export function SearchFilters(props:SearchFiltersProps) {
   return <>
     <div className="mobile-filter-trigger" aria-label="빠른 필터">
       <button type="button" onClick={()=>setIsOpen(true)} className="flex shrink-0 items-center gap-2 rounded-full bg-[#1E6BFF] px-4 py-2.5 text-xs font-bold text-white"><Filter className="h-3.5 w-3.5"/>필터</button>
+      <input type="search" aria-label="교재 검색" value={searchQuery} maxLength={120} onChange={e=>setSearchQuery(e.target.value)} placeholder="교재명 검색" className="w-36 shrink-0 rounded-full bg-[#F2F4F6] px-4 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-[#1E6BFF]/20"/>
       {[[gradeFilter,'학년'],[subjectFilter,'과목'],[publisherFilter,'출판사']].map(([v,label])=><button key={label} type="button" onClick={()=>setIsOpen(true)} className="shrink-0 rounded-full bg-[#F2F4F6] px-4 py-2.5 text-xs font-semibold text-[#4E5968]">{v==='전체'?label:v}</button>)}
     </div>
     <aside className="mobile-filter-panel h-fit space-y-5 rounded-2xl bg-white p-5 shadow-[0_2px_16px_rgba(25,31,40,.05)]" aria-label="교재 검색 필터">{content}</aside>
