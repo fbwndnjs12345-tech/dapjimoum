@@ -249,6 +249,9 @@ export function BookDetailPage() {
               <BookCover
                 size="lg"
                 src={book.thumbnail_url}
+                publisher={book.publisher}
+                grade={book.grade}
+                subject={book.subject}
                 alt={book.title}
                 className="detail-hero-cover h-52 w-40 rounded-xl object-contain sm:h-[290px] sm:w-full"
               />
