@@ -37,7 +37,7 @@ export function HomePage() {
             import('../../lib/supabase/books'),
             import('../../lib/supabase/answerLinks')
           ]);
-          const [counts, recentBooks] = await Promise.all([getPublicAnswerLinkCounts(), getBooksPage(0, 40)]);
+          const [counts, recentBooks] = await Promise.all([getPublicAnswerLinkCounts().catch(() => []), getBooksPage(0, 40)]);
           const eligibleCounts = counts.filter(item => item.link_count > 0);
           const prioritizedBooks = eligibleCounts.length ? await getBooksByIds(eligibleCounts.map(item => item.book_id)) : [];
           const prioritizedIds = new Set(prioritizedBooks.map(book => book.id));
