@@ -2,11 +2,10 @@ import type { MouseEvent } from 'react';
 
 type FooterProps = { navigateTo: (path: string) => void; onRequestBook: () => void };
 const footerLinks = [
-  { href: '/about', label: '서비스 소개' },
   { href: '/privacy', label: '개인정보처리방침' },
   { href: '/terms', label: '이용약관' },
   { href: '/copyright', label: '저작권·링크 정책' },
-  { href: '/contact', label: '문의 및 오류 신고' },
+  { href: '/contact', label: '문의' },
 ];
 
 export function Footer({ navigateTo, onRequestBook }: FooterProps) {
@@ -16,18 +15,16 @@ export function Footer({ navigateTo, onRequestBook }: FooterProps) {
     navigateTo(href);
   };
   return (
-    <footer className="mt-16 bg-[#F8F9FA] py-9 sm:py-12">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-5 text-xs text-[#8B95A1]">
-        <div className="space-y-2">
-          <p className="text-base font-extrabold tracking-[-.03em] text-[#191F28]">답지모음</p>
-          <p>교재별 답지 정보를 검색하고 원본 링크를 찾아볼 수 있는 서비스</p>
-          <p>답지 파일을 직접 저장하지 않으며, 외부 자료는 원본 페이지에서 확인할 수 있습니다.</p>
+    <footer className="mt-12 bg-white py-7">
+      <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-5 text-[11px] text-[#8B95A1] sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <p className="text-sm font-extrabold tracking-[-.03em] text-[#191F28]">답지모음</p>
           <p>© 2026 답지모음. All rights reserved.</p>
         </div>
-        <nav aria-label="사이트 정보" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold">
-          {footerLinks.map(link => <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="transition-colors hover:text-[#1E6BFF]">{link.label}</a>)}
-          <button type="button" onClick={onRequestBook} className="font-semibold transition-colors hover:text-[#1E6BFF]">교재 요청</button>
-          <a href="/bookmarks" onClick={event => handleInternalLink(event, '/bookmarks')} className="transition-colors hover:text-[#1E6BFF]">저장한 교재</a>
+        <nav aria-label="사이트 정책 및 문의" className="flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold">
+          {footerLinks.map(link => <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="transition-colors hover:text-[#1F8CE6]">{link.label}</a>)}
+          <button type="button" onClick={onRequestBook} className="font-semibold transition-colors hover:text-[#1F8CE6]">교재 요청</button>
+          <a href="mailto:contact@dapjimoum.com" className="transition-colors hover:text-[#1F8CE6]">공식 문의 메일</a>
         </nav>
       </div>
     </footer>
