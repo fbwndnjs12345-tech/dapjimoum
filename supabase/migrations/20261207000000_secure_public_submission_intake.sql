@@ -50,3 +50,5 @@ revoke all on function public.consume_submission_rate_limit(text, integer, integ
 grant execute on function public.consume_submission_rate_limit(text, integer, integer) to service_role;
 drop policy if exists "Anyone can submit valid book requests and link reports" on public.user_submissions;
 revoke insert on public.user_submissions from anon, authenticated;
+grant insert on public.user_submissions to service_role;
+grant select on public.answer_links, public.books to service_role;
