@@ -327,12 +327,15 @@ export default function App() {
               setIsSubmissionSubmitting(true);
               try {
                 const { supabase } = await import('./lib/supabase/client');
-                const { error } = await supabase.from('user_submissions').insert({
-                  submission_type: 'book_request',
-                  book_title: bookTitle,
-                  publisher: requestBookPublisher.trim() || null
+                const { data, error } = await supabase.functions.invoke('submit-user-submission', {
+                  body: {
+                    submission_type: 'book_request',
+                    book_title: bookTitle,
+                    publisher: requestBookPublisher.trim() || null
+                  }
                 });
                 if (error) throw error;
+                if (!data?.success) throw new Error(data?.error || '요청을 저장하지 못했습니다.');
                 setIsRequestModalOpen(false);
                 setRequestBookName('');
                 setRequestBookPublisher('');
@@ -448,15 +451,15 @@ export default function App() {
                   setIsSubmissionSubmitting(true);
                   try {
                     const { supabase } = await import('./lib/supabase/client');
-                    const { error } = await supabase.from('user_submissions').insert({
-                      submission_type: 'link_report',
-                      book_title: books.find(book => book.id === reportTargetLink.book_id)?.title ?? reportTargetLink.title,
-                      answer_link_id: reportTargetLink.id,
-                      answer_link_title: reportTargetLink.title.slice(0, 300),
-                      reason: reportReason,
-                      details: reportTargetLink.url.slice(0, 1000)
+                    const { data, error } = await supabase.functions.invoke('submit-user-submission', {
+                      body: {
+                        submission_type: 'link_report',
+                        answer_link_id: reportTargetLink.id,
+                        reason: reportReason
+                      }
                     });
                     if (error) throw error;
+                    if (!data?.success) throw new Error(data?.error || '신고를 저장하지 못했습니다.');
                     setIsReportModalOpen(false);
                     setReportTargetLink(null);
                     showToast('오류 신고가 접수되었습니다.', 'success');
