@@ -38,5 +38,9 @@ jobs:
         run: deno check --no-lock supabase/functions/answer-link-search/index.ts
       - name: Type-check local candidate import Edge Function
         run: deno check --no-lock supabase/functions/answer-link-import-candidates/index.ts
+      - name: Type-check public submission Edge Function
+        run: deno check --no-lock supabase/functions/submit-user-submission/index.ts
+      - name: Type-check public click tracking Edge Function
+        run: deno check --no-lock supabase/functions/record-answer-link-click/index.ts
       - name: Type-check and build
         run: npm run build
