@@ -57,12 +57,12 @@ export function HomePage() {
     const popularBooks = homeBooks;
 
     return (
-      <div className="space-y-12 pb-20 pt-8 sm:pt-14">
+      <div className="home-shell flex flex-col gap-10 pb-20 pt-6">
         <Hero query={searchQuery} onQueryChange={setSearchQuery} onSearch={() => navigateTo('/search')} suggestions={homeBooks.slice(0, 6).map(book => book.title)} />
         <SubjectNavigation books={homeBooks} status={isLoading ? 'loading' : loadError ? 'error' : 'success'} onViewAll={() => navigateTo('/search')} onSelect={(publisher) => { setPublisherFilter(publisher); navigateTo('/search'); }} />
 
         {/* Popular / Recommended Workbooks */}
-        <section className="max-w-[1100px] mx-auto px-5 space-y-4">
+        <section className="mx-auto w-full max-w-[1180px] space-y-4 px-5">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-[#191F28]">최근 등록된 교재</h2>
@@ -77,7 +77,7 @@ export function HomePage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             {isLoading ? (
               Array.from({ length: 6 }, (_, index) => (
                 <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-[#E5E8EB] bg-white">
