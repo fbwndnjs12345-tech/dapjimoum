@@ -24,7 +24,6 @@ export function Footer({ navigateTo, onRequestBook }: FooterProps) {
         <nav aria-label="사이트 정책 및 문의" className="flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold">
           {footerLinks.map(link => <a key={link.href} href={link.href} onClick={event => handleInternalLink(event, link.href)} className="transition-colors hover:text-[#1F8CE6]">{link.label}</a>)}
           <button type="button" onClick={onRequestBook} className="font-semibold transition-colors hover:text-[#1F8CE6]">교재 요청</button>
-          <a href="mailto:contact@dapjimoum.com" className="transition-colors hover:text-[#1F8CE6]">공식 문의 메일</a>
         </nav>
       </div>
     </footer>
