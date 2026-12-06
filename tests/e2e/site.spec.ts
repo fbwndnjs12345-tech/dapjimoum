@@ -61,7 +61,7 @@ test.describe('답지모음 공개 서비스', () => {
     await page.goto('/search');
     await expect(page.getByText('상세 필터')).toBeVisible();
 
-    const gradeButtons = page.locator('.mobile-filter-panel .grid.grid-cols-4 button');
+    const gradeButtons = page.locator('[aria-label="초등 세부 학년"] button');
     const gradeCount = await gradeButtons.count();
     test.skip(gradeCount < 2, '공개 데이터에 학년 필터 선택지가 없습니다.');
     const selectedGrade = gradeButtons.nth(1);
@@ -88,8 +88,8 @@ test.describe('답지모음 공개 서비스', () => {
         return null;
       }) as typeof window.open;
     });
-    await page.route('**/rest/v1/rpc/record_answer_link_click', route =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: '1' })
+    await page.route('**/functions/v1/record-answer-link-click', route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, click_count: 1 }) })
     );
     await page.goto('/search');
     const firstBook = page.locator('a[href^="/books/"], [data-testid="book-card"] a').first();
