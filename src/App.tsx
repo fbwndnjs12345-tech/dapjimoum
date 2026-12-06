@@ -279,7 +279,7 @@ export default function App() {
 
   const appState = { books, setBooks, links, setLinks, catalogStatus, catalogError, refreshCatalog, bookmarks, setBookmarks, isAdminLoggedIn, setIsAdminLoggedIn, currentRoute, routeParams, searchQuery, setSearchQuery, subjectFilter, setSubjectFilter, gradeFilter, setGradeFilter, semesterFilter, setSemesterFilter, publisherFilter, setPublisherFilter, sortBy, setSortBy, isRequestModalOpen, setIsRequestModalOpen, requestBookName, setRequestBookName, requestBookPublisher, setRequestBookPublisher, isReportModalOpen, setIsReportModalOpen, reportTargetLink, setReportTargetLink, reportReason, setReportReason, confirmDeleteDialog, setConfirmDeleteDialog, toastMessage, setToastMessage, showToast, navigateTo, toggleBookmark };
 
-  const renderHeader = () => <Header navigateTo={navigateTo} currentRoute={currentRoute} bookmarks={bookmarks} isAdminLoggedIn={isAdminLoggedIn} onLogout={handleAdminLogout} />;
+  const renderHeader = () => <Header navigateTo={navigateTo} currentRoute={currentRoute} bookmarks={bookmarks} isAdminLoggedIn={isAdminLoggedIn} onLogout={handleAdminLogout} onRequestBook={() => setIsRequestModalOpen(true)} />;
 
   const renderToast = () => {
     if (!toastMessage) return null;
@@ -560,7 +560,7 @@ export default function App() {
       {renderToast()}
       {renderModals()}
 
-      <Footer navigateTo={navigateTo} />
+      <Footer navigateTo={navigateTo} onRequestBook={() => setIsRequestModalOpen(true)} />
     </div>
     </AppStateContext.Provider>
   );
