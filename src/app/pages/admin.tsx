@@ -407,7 +407,7 @@ export function AdminDashboard() {
                 {item.answer_link_title && <p className="mt-1 break-all text-xs text-[#667085]">신고 링크: {item.answer_link_title}</p>}
                 {item.reason && <p className="mt-1 text-xs text-[#475467]">신고 사유: {item.reason}</p>}
                 {item.details && (item.submission_type === 'link_report' && /^https?:\/\//i.test(item.details)
-                  ? <a href={item.details} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block break-all text-xs font-semibold text-[#175CD3] underline">신고된 링크 열기</a>
+                  ? <a href={item.details} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-block break-all text-xs font-semibold text-[#175CD3] underline">신고된 링크 열기</a>
                   : <p className="mt-2 whitespace-pre-wrap text-xs text-[#475467]">{item.details}</p>)}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -887,7 +887,7 @@ export function AdminLinksList({ embeddedBookId }: { embeddedBookId?: string }) 
             <div key={link.id} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="min-w-0 space-y-2">
                 <div className="flex flex-wrap items-center gap-2"><span className="break-words font-bold text-base leading-6 text-[#191F28]">{link.title}</span><span className={link.verified ? 'text-xs text-[#344054] font-semibold bg-[#F2F4F6] px-2.5 py-1 rounded-full' : 'text-xs text-[#667085] font-semibold bg-[#F9FAFB] border border-[#EAECF0] px-2.5 py-1 rounded-full'}>{link.verified ? '검증 완료' : '미검증'}</span></div>
-                <a href={link.url} target="_blank" rel="noreferrer" className="block max-w-full break-all whitespace-normal font-mono text-sm leading-6 text-[#667085] hover:text-[#191F28]">{link.url}</a>
+                <a href={link.url} target="_blank" rel="noopener noreferrer nofollow" className="block max-w-full break-all whitespace-normal font-mono text-sm leading-6 text-[#667085] hover:text-[#191F28]">{link.url}</a>
                 <p className="break-words text-sm text-[#667085]">{[link.source_name, link.link_type, link.last_checked_at ? `확인 ${new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium' }).format(new Date(link.last_checked_at))}` : ''].filter(Boolean).join(' · ') || '출처 정보 없음'}</p>
               </div>
               <div className="flex gap-2 sm:shrink-0">
