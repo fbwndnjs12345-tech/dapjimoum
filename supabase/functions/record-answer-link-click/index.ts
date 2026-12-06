@@ -9,8 +9,9 @@ function json(body: Record<string, unknown>, status: number, origin: string) {
     "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin",
   } });
 }
-async function hash(value: string) {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+async function hashIp(value: string, secret: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bytes = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 Deno.serve(async req => {
@@ -36,7 +37,7 @@ Deno.serve(async req => {
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   try {
     const { data: allowed, error: rateError } = await admin.rpc("consume_submission_rate_limit", {
-      p_ip_hash: await hash("click:" + ip), p_limit: 120, p_window_seconds: 60,
+      p_ip_hash: await hashIp("click:" + ip, key), p_limit: 120, p_window_seconds: 60,
     });
     if (rateError) throw rateError;
     if (!allowed) return json({ error: "Too many click events" }, 429, origin);
