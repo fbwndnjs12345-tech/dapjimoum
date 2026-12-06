@@ -1,4 +1,4 @@
-import { Bookmark, LogOut, Settings } from 'lucide-react';
+import { Bookmark, Search } from 'lucide-react';
 
 type HeaderProps = {
   navigateTo: (path: string) => void;
@@ -9,24 +9,22 @@ type HeaderProps = {
   onRequestBook: () => void;
 };
 
-export function Header({ navigateTo, currentRoute, bookmarks, isAdminLoggedIn, onLogout, onRequestBook }: HeaderProps) {
+export function Header({ navigateTo, currentRoute, bookmarks }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 min-h-16 border-b border-[#F2F4F6] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <button type="button" onClick={() => navigateTo('/')} className="group flex select-none items-center gap-2.5 text-left">
-          <span className="text-lg font-bold tracking-tight text-[#191F28] transition-colors group-hover:text-[#3182F6]">답지모음</span>
+    <header className="sticky top-0 z-50 h-14 border-b-0 bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
+        <button type="button" onClick={() => navigateTo('/')} className="flex items-center gap-2 text-left">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#1E6BFF] text-sm font-black text-white">답</span>
+          <span className="text-[17px] font-extrabold tracking-[-.04em] text-[#191F28]">답지모음</span>
         </button>
-        <nav aria-label="주요 메뉴" className="flex w-full items-center justify-between gap-1 overflow-x-auto text-sm font-medium text-[#4E5968] sm:w-auto sm:justify-end sm:gap-3">
-          <button type="button" onClick={() => navigateTo('/search')} aria-current={currentRoute === '/search' ? 'page' : undefined} className={`min-h-10 whitespace-nowrap rounded-xl px-3 py-2 transition-all ${currentRoute === '/search' ? 'bg-[#F2F4F6] font-bold text-[#191F28]' : 'hover:bg-[#F9FAFB] hover:text-[#191F28]'}`}>교재 검색</button>
-          <button type="button" onClick={() => navigateTo('/bookmarks')} title="저장한 교재" aria-current={currentRoute === '/bookmarks' ? 'page' : undefined} className={`flex min-h-10 items-center gap-1 whitespace-nowrap rounded-xl px-3 py-2 transition-all ${currentRoute === '/bookmarks' ? 'bg-[#F2F4F6] font-bold text-[#3182F6]' : 'hover:bg-[#F9FAFB] hover:text-[#191F28]'}`}>
-            <Bookmark className="h-4 w-4" /><span className="hidden sm:inline">저장한 교재</span>
-            {bookmarks.length > 0 && <span className="min-w-[18px] rounded-full bg-[#3182F6] px-1.5 text-center text-[11px] font-bold text-white">{bookmarks.length}</span>}
+        <nav aria-label="주요 메뉴" className="flex items-center gap-2">
+          <button type="button" onClick={() => navigateTo('/search')} aria-label="교재 검색" aria-current={currentRoute === '/search' ? 'page' : undefined} className="grid h-10 w-10 place-items-center rounded-full text-[#4E5968] hover:bg-[#F2F4F6] active:scale-95">
+            <Search className="h-5 w-5" />
           </button>
-          <button type="button" onClick={onRequestBook} className="min-h-10 whitespace-nowrap rounded-xl bg-[#3182F6] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1B64DA]">교재 요청</button>
-          {isAdminLoggedIn && <div className="flex shrink-0 items-center gap-1 border-l border-[#F2F4F6] pl-2 sm:gap-2 sm:pl-3">
-            <button type="button" onClick={() => navigateTo('/admin')} className="flex min-h-10 items-center gap-1 rounded-xl bg-[#E8F3FF] px-3 py-2 text-xs font-bold text-[#1B64DA] transition-colors hover:bg-[#D4E8FF]"><Settings className="h-3.5 w-3.5" /><span>관리자</span></button>
-            <button type="button" onClick={() => { void onLogout(); }} className="flex min-h-10 min-w-10 items-center justify-center p-2 text-[#8B95A1] transition-colors hover:text-[#191F28]" title="로그아웃" aria-label="로그아웃"><LogOut className="h-4 w-4" /></button>
-          </div>}
+          <button type="button" onClick={() => navigateTo('/bookmarks')} title="저장한 교재" aria-label="저장한 교재" aria-current={currentRoute === '/bookmarks' ? 'page' : undefined} className="relative grid h-10 w-10 place-items-center rounded-full text-[#4E5968] hover:bg-[#F2F4F6] active:scale-95">
+            <Bookmark className="h-5 w-5" />
+            {bookmarks.length > 0 && <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#1E6BFF] px-1 text-center text-[10px] font-bold leading-4 text-white">{bookmarks.length}</span>}
+          </button>
         </nav>
       </div>
     </header>
