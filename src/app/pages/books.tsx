@@ -292,7 +292,7 @@ export function BookDetailPage() {
 
               {isHttpUrl(book.book_url) ? (
                 <div>
-                  <a href={book.book_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-[#D0D5DD] px-4 py-2.5 text-sm font-bold text-[#344054] hover:bg-[#F9FAFB] transition-colors">
+                  <a href={book.book_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-xl border border-[#D0D5DD] px-4 py-2.5 text-sm font-bold text-[#344054] hover:bg-[#F9FAFB] transition-colors">
                     출판사·서점에서 교재 확인 <ExternalLink className="h-4 w-4" />
                   </a>
                 </div>
@@ -563,7 +563,7 @@ export function RedirectPage() {
               <a
                 href={link.url}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 className="w-full block py-3.5 bg-[#3182F6] hover:bg-[#1B64DA] text-white font-bold rounded-2xl text-sm transition-all shadow-md shadow-[#3182F6]/20"
                 onClick={() => {
                   void import('../../lib/supabase/answerLinks')
