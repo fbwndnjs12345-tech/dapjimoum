@@ -399,7 +399,7 @@ export function BookDetailPage() {
               onClick={event => { event.preventDefault(); navigateTo(`/books/${relatedBook.id}`, { id: relatedBook.id }); }}
               className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#E8EBEF] bg-white p-3 transition-colors hover:border-[#B9D8F3] hover:bg-[#FBFDFF]"
             >
-              <BookCover size="sm" src={relatedBook.thumbnail_url} alt={relatedBook.title} publisher={relatedBook.publisher} grade={relatedBook.grade} subject={relatedBook.subject} className="h-[88px] w-[56px] shrink-0 object-cover" />
+              <BookCover size="sm" src={relatedBook.thumbnail_url} alt={relatedBook.title} publisher={relatedBook.publisher} grade={relatedBook.grade} subject={relatedBook.subject} className="related-book-cover h-[88px] w-[56px] shrink-0 object-cover" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[10px] font-semibold text-[#6B7684]">{[relatedBook.publisher, relatedBook.subject].filter(Boolean).join(' · ')}</span>
                 <span className="mt-1 line-clamp-2 block text-[13px] font-extrabold leading-[1.4] text-[#191F28]">{relatedBook.title}</span>
