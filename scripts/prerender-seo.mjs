@@ -211,6 +211,7 @@ const publicInfoPages = [
 ];
 
 for (const page of publicInfoPages) {
+  page.content = page.content.replaceAll('__POLICY_EFFECTIVE_DATE__', policyEffectiveDate);
   const pagePath = `/${page.route}/`;
   const canonical = siteUrl ? `<link rel="canonical" href="${escapeHtml(siteUrl + pagePath)}" />` : '';
   const pageHtml = template
