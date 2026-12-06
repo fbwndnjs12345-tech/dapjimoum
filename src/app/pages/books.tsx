@@ -299,6 +299,20 @@ export function BookDetailPage() {
                   </a>
                 </div>
               ) : null}
+              <div className="grid grid-cols-3 divide-x divide-[#EAECF0] border-t border-[#EAECF0] bg-[#FCFCFD]">
+                <div className="px-2 py-3 text-center">
+                  <div className="text-[11px] text-[#667085]">답지 자료</div>
+                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{bookLinks.length}<span className="ml-1 text-xs font-semibold">개</span></div>
+                </div>
+                <div className="px-2 py-3 text-center">
+                  <div className="text-[11px] text-[#667085]">페이지</div>
+                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{book.page_count ? book.page_count.toLocaleString('ko-KR') : '—'}<span className="ml-1 text-xs font-semibold">{book.page_count ? '쪽' : ''}</span></div>
+                </div>
+                <div className="px-2 py-3 text-center">
+                  <div className="text-[11px] text-[#667085]">정가</div>
+                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{book.list_price ? `${book.list_price.toLocaleString('ko-KR')}원` : '—'}</div>
+                </div>
+              </div>
             </div>
           </div>
 
