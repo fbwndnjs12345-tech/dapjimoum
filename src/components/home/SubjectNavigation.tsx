@@ -11,7 +11,7 @@ export function SubjectNavigation({ books, status, onSelect, onViewAll }: Subjec
   });
   const publishers = [...counts.keys()]
     .sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b, 'ko'))
-    .slice(0, 7);
+    .slice(0, 8);
 
   return (
     <section className="mx-auto w-full max-w-[1180px] space-y-4 px-5">
@@ -24,7 +24,7 @@ export function SubjectNavigation({ books, status, onSelect, onViewAll }: Subjec
       </div>
       {status === 'loading' ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-          {Array.from({ length: 7 }, (_, i) => <div key={i} className="h-[52px] animate-pulse rounded-xl bg-[#F2F4F6]" />)}
+          {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-[52px] animate-pulse rounded-xl bg-[#F2F4F6]" />)}
         </div>
       ) : status === 'error' ? (
         <p role="alert" className="text-xs text-[#8B95A1]">출판사 데이터를 확인할 수 없습니다.</p>
