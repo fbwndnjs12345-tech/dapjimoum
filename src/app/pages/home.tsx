@@ -70,7 +70,7 @@ function BookTile({ book, index, linkCount, saved, onOpen, onToggle }: { book: B
   </article>;
 }
 export function HomePage() {
-  const { bookmarks = [], searchQuery = '', setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark } = useAppContext();
+  const { bookmarks = [], searchQuery = '', setSearchQuery, setPublisherFilter, navigateTo, toggleBookmark } = useAppContext();
   const [books, setBooks] = useState<Book[]>([]);
   const [counts, setCounts] = useState<LinkCount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
