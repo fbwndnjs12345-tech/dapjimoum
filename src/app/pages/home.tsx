@@ -24,10 +24,6 @@ const SAMPLE_BOOKS: SampleBook[] = [
   { id:'sample-9', title:'해법수학 중등 1-1', publisher:'천재교육', subject:'수학', grade:'중1', semester:'1학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
   { id:'sample-10', title:'능률 VOCA 어원편', publisher:'능률', subject:'영어', grade:'고1', semester:'공통', edition:'빠른답지 포함', thumbnail_url:null, created_at:'2026-01-01', sample:true }
 ];
-const COVER_TONES = [
-  ['#172554','#DBEAFE'],['#7F1D1D','#FEE2E2'],['#14532D','#DCFCE7'],['#312E81','#E0E7FF'],['#78350F','#FEF3C7'],
-  ['#164E63','#CFFAFE'],['#831843','#FCE7F3'],['#3F3F46','#E4E4E7'],['#365314','#ECFCCB'],['#1E3A8A','#DBEAFE']
-];
 function normalize(value: string) { return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\s·ㆍ_\-–—()[\]{}:：,.]+/g, ''); }
 function matchesGrade(book: Book, filter: string) {
   if (filter === '전체') return true;
