@@ -29,7 +29,7 @@ function getSubjectStudyGuide(subject?: string) {
 }
 
 export function BookDetailPage() {
-    const {setLinks, bookmarks, routeParams, setIsRequestModalOpen, setIsReportModalOpen, setReportTargetLink, navigateTo, toggleBookmark} = useAppContext();
+    const {setLinks, bookmarks, routeParams, setIsRequestModalOpen, setIsReportModalOpen, setReportTargetLink, navigateTo, toggleBookmark, showToast} = useAppContext();
     const bookId = routeParams.id;
     const [supabaseBook, setSupabaseBook] = useState<Book | null>();
     const [supabaseLinks, setSupabaseLinks] = useState<AnswerLink[] | undefined>();
@@ -249,7 +249,7 @@ export function BookDetailPage() {
 
         <section aria-labelledby="book-title" className="detail-hero rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
           <div className="flex items-center gap-4 sm:gap-5">
-            <BookCover size="md" src={book.thumbnail_url} publisher={book.publisher} grade={book.grade} subject={book.subject} alt={book.title} className="h-28 w-21 shrink-0 rounded-lg object-cover sm:h-36 sm:w-28" />
+            <BookCover size="md" src={book.thumbnail_url} publisher={book.publisher} grade={book.grade} subject={book.subject} alt={book.title} className="h-28 w-20 shrink-0 rounded-lg object-cover sm:h-36 sm:w-28" />
             <div className="min-w-0 flex-1">
               <div className="mb-2 flex flex-wrap gap-1.5">
                 {book.subject && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">{book.subject}</span>}
@@ -303,9 +303,9 @@ export function BookDetailPage() {
                   });
                   if (error) throw error;
                   if (!data?.success) throw new Error(data?.error || '요청을 저장하지 못했습니다.');
-                  window.dispatchEvent(new CustomEvent('dapji-toast', { detail: { message: '답지 등록 요청이 접수되었습니다.', type: 'success' } }));
+                  showToast('답지 등록 요청이 접수되었습니다.', 'success');
                 } catch (error) {
-                  window.dispatchEvent(new CustomEvent('dapji-toast', { detail: { message: error instanceof Error ? error.message : '요청을 접수하지 못했습니다.', type: 'error' } }));
+                  showToast(error instanceof Error ? error.message : '요청을 접수하지 못했습니다.', 'error');
                 }
               }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-blue-700">1초 만에 답지 등록 요청하기</button>
             </div>
