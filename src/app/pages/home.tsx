@@ -33,7 +33,7 @@ function matchesGrade(book: Book, filter: string) {
   if (filter === '전체') return true;
   const raw = [book.grade, book.semester, book.title].join(' ').normalize('NFKC').toLocaleLowerCase('ko-KR');
   const value = normalize(raw);
-  const schoolMatch = raw.match(/(초등(?:학교)?|초|중학(?:교)?|중등|중|고등(?:학교)?|고등|고)\\s*([1-6])\\s*학년?/);
+  const schoolMatch = raw.match(/(초등(?:학교)?|초|중학(?:교)?|중등|중|고등(?:학교)?|고등|고)\s*([1-6])\s*학년?/);
   const map: Record<string,string[]> = { '중1':['중1','중학교1','중등1'], '중2':['중2','중학교2','중등2'], '중3':['중3','중학교3','중등3'], '고1':['고1','고등학교1','고등1'], '고2':['고2','고등학교2','고등2'], '고3·N수':['고3','고등학교3','n수','수능','모의고사'] };
   if (filter.startsWith('중') || filter.startsWith('고')) {
     const level = filter.slice(1, 2);
@@ -161,6 +161,6 @@ export function HomePage() {
        <div className="library-book-grid">{visibleBooks.slice(0,10).map((book,index) => <BookTile key={book.id} book={book} index={index} linkCount={countsByBook.get(book.id) ?? 0} saved={bookmarks.includes(book.id)} onOpen={() => book.id.startsWith('sample-') ? (setSearchQuery(book.title),navigateTo('/search')) : navigateTo(`/books/${book.id}`,{id:book.id})} onToggle={() => toggleBookmark(book.id,{stopPropagation:()=>{}} as any)}/>)}</div>}
     </section>
 
-    {import.meta.env.DEV && <div className="library-debug" aria-label="상태 테스트"><span>상태 테스트</span>{([{value:'normal',label:'정상'},{value:'loading',label:'로딩중'},{value:'error',label:'에러'}] as const).map(item => <button key={item.value} type="button" className={debugStatus===item.value?'active':''} onClick={() => setDebugStatus(item.value)}>{item.label}</button>)}</div>
+    {import.meta.env.DEV && <div className="library-debug" aria-label="상태 테스트"><span>상태 테스트</span>{([{value:'normal',label:'정상'},{value:'loading',label:'로딩중'},{value:'error',label:'에러'}] as const).map(item => <button key={item.value} type="button" className={debugStatus===item.value?'active':''} onClick={() => setDebugStatus(item.value)}>{item.label}</button>)}</div>}
   </main>;
 }
