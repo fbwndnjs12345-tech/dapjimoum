@@ -1,4 +1,4 @@
-import { Bookmark, Search, Send, BookOpen } from 'lucide-react';
+import { Bookmark, Search, Send } from 'lucide-react';
 
 type HeaderProps = {
   navigateTo: (path: string) => void;
@@ -7,25 +7,22 @@ type HeaderProps = {
   isAdminLoggedIn: boolean;
   onLogout: () => void | Promise<void>;
   onRequestBook: () => void;
+  onCategorySelect?: (category: string) => void;
 };
 
-export function Header({ navigateTo, currentRoute, bookmarks, onRequestBook }: HeaderProps) {
-  const isActive = (path: string) => path === '/' ? currentRoute === '/' : currentRoute === path || currentRoute.startsWith(path + '/');
-  return (
-    <header className="site-header sticky top-0 z-50 h-14">
-      <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
-        <button type="button" onClick={() => navigateTo('/')} className="brand-lockup flex items-center gap-2.5 text-left" aria-label="답지모음 홈">
-          <span className="brand-mark grid h-9 w-9 place-items-center rounded-xl"><BookOpen className="h-[19px] w-[19px]" strokeWidth={2.3}/></span>
-          <span><span className="block text-[17px] font-extrabold leading-5 tracking-[-.045em] text-[#26354A]">답지모음</span><span className="block text-[9px] font-bold tracking-[.08em] text-[#8B9AAF]">STUDY LIBRARY</span></span>
-        </button>
-        <nav aria-label="주요 메뉴" className="desktop-primary-nav flex items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => navigateTo('/')} aria-current={isActive('/') ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs font-bold ${isActive('/') ? 'is-current' : ''}`}>홈</button>
-          <button type="button" onClick={() => navigateTo('/search')} aria-current={isActive('/search') ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs font-bold ${isActive('/search') ? 'is-current' : ''}`}><Search className="mr-1 inline h-3.5 w-3.5"/>교재 찾기</button>
-          <button type="button" onClick={() => navigateTo('/bookmarks')} aria-current={isActive('/bookmarks') ? 'page' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-bold ${isActive('/bookmarks') ? 'is-current' : ''}`}><Bookmark className="mr-1 inline h-3.5 w-3.5"/>보관함{bookmarks.length > 0 && <span className="ml-1.5 rounded-full bg-[#E5F2FF] px-1.5 py-0.5 text-[10px] text-[#3478C7]">{bookmarks.length}</span>}</button>
-          <span className="mx-1 h-5 w-px bg-[#E8EDF3]"/>
-          <button type="button" onClick={onRequestBook} className="request-book-button ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[11px] font-extrabold"><Send className="h-3.5 w-3.5"/>교재 요청</button>
-        </nav>
+export function Header({ navigateTo, currentRoute, bookmarks, onRequestBook, onCategorySelect }: HeaderProps) {
+  const categories = [{label:'전체 교재',query:''},{label:'중등',query:'중'},{label:'고등',query:'고'},{label:'수능·모의고사',query:'수능'}];
+  return <header className="site-header sticky top-0 z-50">
+    <div className="site-header-inner mx-auto flex h-full w-full max-w-[1240px] items-center justify-between px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-7">
+        <button type="button" onClick={() => navigateTo('/')} className="site-wordmark" aria-label="답지모음 홈">답지모음</button>
+        <nav className="site-category-nav" aria-label="교재 카테고리">{categories.map(item => <button type="button" key={item.label} onClick={() => { onCategorySelect?.(item.query); navigateTo('/search'); }} aria-current={currentRoute==='/' && item.query===''?'page':undefined}>{item.label}</button>)}</nav>
       </div>
-    </header>
-  );
+      <nav className="site-actions" aria-label="사용자 메뉴">
+        <button type="button" className="site-icon-action" aria-label="교재 검색" onClick={() => navigateTo('/search')}><Search/></button>
+        <button type="button" className="site-bookmark-action" onClick={() => navigateTo('/bookmarks')}><Bookmark/> <span>내 보관함</span>{bookmarks.length>0 && <i>{bookmarks.length}</i>}</button>
+        <button type="button" className="site-request-action" onClick={onRequestBook}><Send/> 답지 요청</button>
+      </nav>
+    </div>
+  </header>;
 }
