@@ -280,7 +280,7 @@ export default function App() {
 
   const appState = { books, setBooks, links, setLinks, catalogStatus, catalogError, refreshCatalog, bookmarks, setBookmarks, isAdminLoggedIn, setIsAdminLoggedIn, currentRoute, routeParams, searchQuery, setSearchQuery, subjectFilter, setSubjectFilter, gradeFilter, setGradeFilter, semesterFilter, setSemesterFilter, publisherFilter, setPublisherFilter, sortBy, setSortBy, isRequestModalOpen, setIsRequestModalOpen, requestBookName, setRequestBookName, requestBookPublisher, setRequestBookPublisher, isReportModalOpen, setIsReportModalOpen, reportTargetLink, setReportTargetLink, reportReason, setReportReason, confirmDeleteDialog, setConfirmDeleteDialog, toastMessage, setToastMessage, showToast, navigateTo, toggleBookmark };
 
-  const renderHeader = () => <Header navigateTo={navigateTo} currentRoute={currentRoute} bookmarks={bookmarks} isAdminLoggedIn={isAdminLoggedIn} onLogout={handleAdminLogout} onRequestBook={() => setIsRequestModalOpen(true)} />;
+  const renderHeader = () => <Header navigateTo={navigateTo} currentRoute={currentRoute} bookmarks={bookmarks} isAdminLoggedIn={isAdminLoggedIn} onLogout={handleAdminLogout} onRequestBook={() => setIsRequestModalOpen(true)} onCategorySelect={(category) => setSearchQuery(category)} />;
 
   const renderToast = () => {
     if (!toastMessage) return null;
