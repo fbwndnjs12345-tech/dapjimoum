@@ -59,7 +59,7 @@ export function BookCover({ src, coverUrl, alt, className, publisher, grade, sub
       </div>
     </div>
   );
-}}
+}
 
 // Backward-compatible export while existing consumers migrate to BookCover.
 export const BookThumbnail = BookCover;
