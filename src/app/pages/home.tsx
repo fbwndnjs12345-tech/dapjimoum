@@ -1,140 +1,160 @@
-
-import { useEffect, useState } from 'react';
-import { Plus, ShieldCheck } from 'lucide-react';
-
-import { useAppContext } from '../../state/useAppContext';
-import { BookCard } from '../../components/books/BookCard';
-import { Hero } from '../../components/home/Hero';
-import { SubjectNavigation } from '../../components/home/SubjectNavigation';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Search, RotateCw, X } from 'lucide-react';
 import type { Book } from '../../types/book';
+import { useAppContext } from '../../state/useAppContext';
 import { isPlaceholderBook } from '../../lib/catalog';
 
+type LinkCount = { book_id: string; link_count: number; click_count: number };
+type DebugStatus = 'normal' | 'loading' | 'error';
+type SampleBook = Book & { sample: true };
+const GRADE_TABS = ['전체', '중1', '중2', '중3', '고1', '고2', '고3·N수'];
+const SUBJECT_TABS = ['전체', '수학', '영어', '국어', '과학', '사회'];
+const POPULAR = ['쎈수학', '마더텅', '자이스토리', '오투과학', '완자'];
+const PUBLISHERS = ['좋은책신사고', '미래엔', '비상교육', '천재교육', 'EBS', '마더텅', '능률'];
+const SAMPLE_BOOKS: SampleBook[] = [
+  { id:'sample-1', title:'쎈 중등 수학 3-1', publisher:'좋은책신사고', subject:'수학', grade:'중3', semester:'1학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-2', title:'자이스토리 영어 독해 기본', publisher:'수경출판사', subject:'영어', grade:'고1', semester:'공통', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-3', title:'오투 중등 과학 2-1', publisher:'비상교육', subject:'과학', grade:'중2', semester:'1학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-4', title:'마더텅 전국연합 학력평가 기출 모의고사', publisher:'마더텅', subject:'영어', grade:'고2', semester:'수능·모의고사', edition:'빠른답지 포함', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-5', title:'개념+유형 라이트 중등 수학 1-2', publisher:'비상교육', subject:'수학', grade:'중1', semester:'2학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-6', title:'완자 고등 통합과학', publisher:'비상교육', subject:'과학', grade:'고1', semester:'공통', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-7', title:'올리드 중등 국어 2-1', publisher:'미래엔', subject:'국어', grade:'중2', semester:'1학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-8', title:'수능특강 영어', publisher:'EBS', subject:'영어', grade:'고3·N수', semester:'수능', edition:'빠른답지 포함', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-9', title:'해법수학 중등 1-1', publisher:'천재교육', subject:'수학', grade:'중1', semester:'1학기', edition:'2026 개정', thumbnail_url:null, created_at:'2026-01-01', sample:true },
+  { id:'sample-10', title:'능률 VOCA 어원편', publisher:'능률', subject:'영어', grade:'고1', semester:'공통', edition:'빠른답지 포함', thumbnail_url:null, created_at:'2026-01-01', sample:true }
+];
+const COVER_TONES = [
+  ['#172554','#DBEAFE'],['#7F1D1D','#FEE2E2'],['#14532D','#DCFCE7'],['#312E81','#E0E7FF'],['#78350F','#FEF3C7'],
+  ['#164E63','#CFFAFE'],['#831843','#FCE7F3'],['#3F3F46','#E4E4E7'],['#365314','#ECFCCB'],['#1E3A8A','#DBEAFE']
+];
+function normalize(value: string) { return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\s·ㆍ_\-–—()[\]{}:：,.]+/g, ''); }
+function matchesGrade(book: Book, filter: string) {
+  if (filter === '전체') return true;
+  const value = normalize([book.grade, book.semester, book.title].join(' '));
+  const map: Record<string,string[]> = { '중1':['중1','중학교1','중등1'], '중2':['중2','중학교2','중등2'], '중3':['중3','중학교3','중등3'], '고1':['고1','고등학교1','고등1'], '고2':['고2','고등학교2','고등2'], '고3·N수':['고3','고등학교3','n수','수능','모의고사'] };
+  return (map[filter] ?? []).some(token => value.includes(normalize(token)));
+}
+function matchesSubject(book: Book, filter: string) {
+  if (filter === '전체') return true;
+  const value = normalize(book.subject || '');
+  const synonyms: Record<string,string[]> = { 수학:['수학','math'], 영어:['영어','english'], 국어:['국어','korean'], 과학:['과학','물리','화학','생명','지구과학'], 사회:['사회','역사','한국사','지리','윤리','경제'] };
+  return (synonyms[filter] ?? [filter]).some(token => value.includes(normalize(token)));
+}
+function Cover({ book, index }: { book: Book; index: number }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [book.thumbnail_url]);
+  const tone = COVER_TONES[index % COVER_TONES.length];
+  return <div className="library-cover-frame">
+    {book.thumbnail_url && !failed ? <img src={book.thumbnail_url} alt={book.title} loading="lazy" decoding="async" onError={() => setFailed(true)} /> :
+      <div className="library-cover-placeholder" style={{ background: tone[0], color: tone[1] }}>
+        <span className="library-cover-publisher">{book.publisher || 'STUDY LIBRARY'}</span>
+        <strong>{book.title}</strong>
+        <span className="library-cover-subject">{book.subject || '학습 교재'}</span>
+      </div>}
+  </div>;
+}
+function BookTile({ book, index, linkCount, saved, onOpen, onToggle }: { book: Book; index: number; linkCount: number; saved: boolean; onOpen: () => void; onToggle: () => void }) {
+  const isSample = book.id.startsWith('sample-');
+  return <article className="library-book-tile">
+    <div className="library-book-art">
+      <Cover book={book} index={index}/>
+      <div className="library-cover-badges"><span>{book.edition?.includes('빠른') ? '빠른답지 포함' : '2026 개정'}</span>{isSample && <span>예시</span>}</div>
+      {!isSample && <button type="button" className="library-save" aria-label={saved ? '보관함에서 제거' : '보관함에 저장'} aria-pressed={saved} onClick={onToggle}>{saved ? <BookmarkCheck/> : <Bookmark/>}</button>}
+      <button type="button" className="library-cover-action" onClick={onOpen}>{isSample ? '교재 검색하기' : linkCount > 0 ? '원본 답지 바로보기' : '교재 상세 보기'} <ArrowUpRight/></button>
+    </div>
+    <div className="library-book-copy">
+      <p>{book.publisher || '출판사 정보 없음'}</p>
+      <h3>{book.title}</h3>
+      <div><span>{book.grade || '학년 정보 없음'}</span><span>{book.subject || '과목 미등록'}</span></div>
+    </div>
+  </article>;
+}
 export function HomePage() {
-    const {bookmarks, searchQuery, setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark} = useAppContext();
-    const [homeBooks, setHomeBooks] = useState<Book[]>([]);
-    const [homeLinkCounts, setHomeLinkCounts] = useState<Array<{ book_id: string; link_count: number; click_count: number }>>([]);
-    
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadError, setLoadError] = useState('');
-    const [reloadKey, setReloadKey] = useState(0);
+  const { bookmarks = [], searchQuery = '', setSearchQuery, setPublisherFilter, setIsRequestModalOpen, navigateTo, toggleBookmark } = useAppContext();
+  const [books, setBooks] = useState<Book[]>([]);
+  const [counts, setCounts] = useState<LinkCount[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [grade, setGrade] = useState('전체');
+  const [subject, setSubject] = useState('전체');
+  const [query, setQuery] = useState(searchQuery);
+  const [debugStatus, setDebugStatus] = useState<DebugStatus>('normal');
 
-    useEffect(() => {
-      let isActive = true;
+  useEffect(() => { setQuery(searchQuery); }, [searchQuery]);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setIsLoading(true); setLoadError('');
+      try {
+        const [{ getBooksPage, getBooksByIds }, { getPublicAnswerLinkCounts }] = await Promise.all([
+          import('../../lib/supabase/books'), import('../../lib/supabase/answerLinks')
+        ]);
+        const [page, answerCounts] = await Promise.all([getBooksPage(0, 40), getPublicAnswerLinkCounts().catch(() => [])]);
+        const eligible = answerCounts.filter(item => item.link_count > 0);
+        const linkedBooks = eligible.length ? await getBooksByIds(eligible.map(item => item.book_id)) : [];
+        const linkedIds = new Set(linkedBooks.map(book => book.id));
+        const ranked = [
+          ...linkedBooks.filter(book => !isPlaceholderBook(book)).sort((a,b) =>
+            (answerCounts.find(item => item.book_id === b.id)?.link_count ?? 0) - (answerCounts.find(item => item.book_id === a.id)?.link_count ?? 0)),
+          ...page.filter(book => !isPlaceholderBook(book) && !linkedIds.has(book.id))
+        ].slice(0,20);
+        if (active) { setBooks(ranked); setCounts(answerCounts); }
+      } catch (error) {
+        if (active) { setBooks([]); setCounts([]); setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.'); }
+      } finally { if (active) setIsLoading(false); }
+    };
+    void load();
+    return () => { active = false; };
+  }, [reloadKey]);
 
-      const loadBooks = async () => {
-        const hasSupabaseConfig = Boolean(
-          import.meta.env.NEXT_PUBLIC_SUPABASE_URL &&
-          import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-        );
+  const status = debugStatus === 'normal' ? (isLoading ? 'loading' : loadError ? 'error' : 'success') : debugStatus;
+  const sourceBooks = books.length ? books : (!loadError && !isLoading ? SAMPLE_BOOKS : []);
+  const visibleBooks = useMemo(() => {
+    const q = normalize(query.trim());
+    return sourceBooks.filter(book => {
+      const searchable = normalize([book.title,book.publisher,book.subject,book.grade,book.isbn13 ?? ''].join(' '));
+      return (!q || searchable.includes(q)) && matchesGrade(book,grade) && matchesSubject(book,subject);
+    });
+  }, [sourceBooks,query,grade,subject]);
 
-        if (!hasSupabaseConfig) {
-          if (isActive) { setLoadError('Supabase 환경 변수를 확인해 주세요.'); setIsLoading(false); }
-          return;
-        }
+  const handleSearch = () => { setSearchQuery(query.trim()); navigateTo('/search'); };
+  const choosePublisher = (publisher: string) => { setPublisherFilter(publisher); navigateTo('/search'); };
+  const countsByBook = new Map(counts.map(item => [item.book_id,item.link_count]));
 
-        try {
-          const [{ getBooksPage, getBooksByIds }, { getPublicAnswerLinkCounts }] = await Promise.all([
-            import('../../lib/supabase/books'),
-            import('../../lib/supabase/answerLinks')
-          ]);
-          const [counts, recentBooks] = await Promise.all([getPublicAnswerLinkCounts().catch(() => []), getBooksPage(0, 40)]);
-          const eligibleCounts = counts.filter(item => item.link_count > 0);
-          const prioritizedBooks = eligibleCounts.length ? await getBooksByIds(eligibleCounts.map(item => item.book_id)) : [];
-          const prioritizedIds = new Set(prioritizedBooks.map(book => book.id));
-          const prioritized = [...prioritizedBooks.filter(book => !isPlaceholderBook(book)).sort((a,b) => (counts.find(item => item.book_id === b.id)?.link_count ?? 0) - (counts.find(item => item.book_id === a.id)?.link_count ?? 0) || new Date(b.created_at).getTime() - new Date(a.created_at).getTime()), ...recentBooks.filter(book => !isPlaceholderBook(book) && !prioritizedIds.has(book.id))].slice(0,8);
-          if (isActive) { setHomeBooks(prioritized); setHomeLinkCounts(counts); setLoadError(''); }
-        } catch (error) {
-          if (isActive) {
-            setHomeBooks([]);
-            setHomeLinkCounts([]);
-            setLoadError(error instanceof Error ? error.message : '교재 정보를 불러오지 못했습니다.');
-          }
-        } finally {
-          if (isActive) setIsLoading(false);
-        }
-      };
-
-      void loadBooks();
-      return () => { isActive = false; };
-    }, [reloadKey]);
-
-    const popularBooks = homeBooks;
-
-    return (
-      <div className="home-shell flex flex-col gap-10 pb-20 pt-6">
-        <Hero query={searchQuery} onQueryChange={setSearchQuery} onSearch={() => navigateTo('/search')} suggestions={['마더텅', '쎈', '오투', '완자', 'EBS', '자이스토리']} />
-        <SubjectNavigation books={homeBooks} status={isLoading ? 'loading' : loadError ? 'error' : 'success'} onViewAll={() => navigateTo('/search')} onSelect={(publisher) => { setPublisherFilter(publisher); navigateTo('/search'); }} />
-
-        {/* Popular / Recommended Workbooks */}
-        <section className="mx-auto w-full max-w-[1180px] space-y-4 px-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-[#191F28]">최근 등록된 교재</h2>
-              <p className="text-xs text-[#8B95A1] mt-0.5">답지 연결이 있는 교재를 우선하고, 같은 조건에서는 최근 등록순으로 보여드립니다.</p>
-            </div>
-            <button
-              onClick={() => setIsRequestModalOpen(true)}
-              className="text-xs font-bold text-[#3182F6] bg-[#E8F3FF] px-3 py-1.5 rounded-full hover:bg-[#D4E8FF] transition-colors flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>답지 요청하기</span>
-            </button>
-          </div>
-
-          <div className="book-grid home-book-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {isLoading ? (
-              Array.from({ length: 8 }, (_, index) => (
-                <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-[#E5E8EB] bg-white">
-                  <div className="flex min-h-[210px] items-center justify-center bg-[#F7F8FA] p-5">
-                    <div className="h-[190px] w-[145px] animate-pulse rounded-xl bg-[#E5E8EB]" />
-                  </div>
-                  <div className="space-y-3 p-4">
-                    <div className="h-4 w-24 animate-pulse rounded bg-[#E5E8EB]" />
-                    <div className="h-5 w-4/5 animate-pulse rounded bg-[#E5E8EB]" />
-                    <div className="h-3 w-2/3 animate-pulse rounded bg-[#F2F4F6]" />
-                    <div className="mt-4 h-8 animate-pulse rounded border-t border-[#F2F4F6] bg-[#F9FAFB]" />
-                  </div>
-                </div>
-              ))
-            ) : loadError ? (
-              <div role="alert" className="sm:col-span-2 md:col-span-3 rounded-3xl border border-[#E5E8EB] bg-white p-8 text-center text-sm text-[#667085]">
-                교재 정보를 불러오지 못했습니다. {loadError}
-                <button type="button" onClick={() => setReloadKey(key => key + 1)} className="ml-2 font-bold text-[#191F28] underline">다시 시도</button>
-              </div>
-            ) : homeBooks.length === 0 ? (
-              <div className="sm:col-span-2 md:col-span-3 rounded-3xl border border-[#E5E8EB] bg-white p-8 text-center text-sm text-[#8B95A1]">
-                등록된 교재가 없습니다.
-              </div>
-            ) : popularBooks.map(book => {
-              const bookLinkCount = homeLinkCounts.find(item => item.book_id === book.id)?.link_count ?? 0;
-              const isBookmarked = bookmarks.includes(book.id);
-
-              return <BookCard key={book.id} book={book} linksCount={bookLinkCount} isBookmarked={isBookmarked} variant="home" onOpen={() => navigateTo(`/books/${book.id}`, { id: book.id })} onToggleBookmark={(event) => toggleBookmark(book.id, event)} />;
-            })}
-          </div>
-        </section>
-
-        {/* Trust Notice Banner */}
-        <section className="max-w-[1100px] mx-auto px-5">
-          <div className="bg-[#F9FAFB] border border-[#E5E8EB] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 text-center md:text-left">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3182F6]">
-                <ShieldCheck className="w-4 h-4" />
-                <span>원본 자료 링크 안내</span>
-              </div>
-              <h3 className="text-base font-bold text-[#191F28]">답지 원본 링크 안내</h3>
-              <p className="text-xs text-[#6B7684] leading-relaxed max-w-2xl">
-                답지 파일은 사이트에 저장하지 않습니다. 등록된 링크를 통해 자료가 있는 원본 페이지로 이동할 수 있습니다.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsRequestModalOpen(true)}
-              className="bg-[#191F28] hover:bg-[#333D4B] text-white px-5 py-3 rounded-2xl text-xs font-bold whitespace-nowrap shadow-md transition-colors"
-            >
-              답지 요청하기
-            </button>
-          </div>
-        </section>
+  return <main className="study-library-page">
+    <section className="library-hero">
+      <div className="library-hero-heading">
+        <p className="library-kicker">STUDY LIBRARY <span/> 초·중·고 교재 검색</p>
+        <h1>찾으시는 문제집, 3초 만에<br className="mobile-break"/> 바로 연결해 드려요.</h1>
       </div>
-    );
+      <form className="library-search" onSubmit={event => { event.preventDefault(); handleSearch(); }}>
+        <Search aria-hidden="true"/>
+        <input value={query} onChange={event => setQuery(event.target.value)} placeholder="교재명, 출판사, 또는 ISBN을 입력하세요 (예: 쎈 고등수학 상)" aria-label="교재명, 출판사 또는 ISBN 검색"/>
+        {query && <button type="button" aria-label="검색어 지우기" onClick={() => { setQuery(''); setSearchQuery(''); }}><X/></button>}
+        <button type="submit">검색</button>
+      </form>
+      <div className="library-popular"><span>인기 검색</span>{POPULAR.map(tag => <button key={tag} type="button" onClick={() => { setQuery(tag); setSearchQuery(tag); navigateTo('/search'); }}>#{tag}</button>)}</div>
+    </section>
+
+    <section className="library-filter-section" aria-label="교재 빠른 필터">
+      <div className="library-filter-row"><strong>학년</strong><div role="group" aria-label="학년 선택">{GRADE_TABS.map(tab => <button type="button" key={tab} className={grade===tab?'active':''} aria-pressed={grade===tab} onClick={() => setGrade(tab)}>{tab}</button>)}</div></div>
+      <div className="library-filter-row"><strong>과목</strong><div role="group" aria-label="과목 선택">{SUBJECT_TABS.map(tab => <button type="button" key={tab} className={subject===tab?'active':''} aria-pressed={subject===tab} onClick={() => setSubject(tab)}>{tab}</button>)}</div></div>
+    </section>
+
+    <section className="library-publishers">
+      <div className="library-section-heading"><div><h2>출판사 바로가기</h2><p>출판사별 교재를 빠르게 찾아보세요.</p></div><button type="button" onClick={() => navigateTo('/search')}>전체 보기 <ChevronRight/></button></div>
+      <div className="library-publisher-list">{PUBLISHERS.map(name => <button type="button" key={name} onClick={() => choosePublisher(name)}><span>{name}</span><ArrowUpRight/></button>)}</div>
+    </section>
+
+    <section className="library-catalog">
+      <div className="library-section-heading"><div><h2>교재 둘러보기</h2><p>{status === 'loading' ? '교재 정보를 불러오고 있습니다.' : status === 'error' ? '교재 목록을 불러오지 못했습니다.' : <>검색 조건에 맞는 교재 <strong>{visibleBooks.length.toLocaleString('ko-KR')}</strong>권</>}</p></div><button type="button" onClick={() => navigateTo('/search')}>전체 교재 <ChevronRight/></button></div>
+      {status === 'loading' ? <div className="library-state" role="status"><span className="library-spinner"/><p>교재 정보를 불러오고 있습니다.</p></div> :
+       status === 'error' ? <div className="library-state" role="alert"><BookOpen/><h3>교재 목록을 불러오지 못했습니다.</h3><button type="button" onClick={() => { setDebugStatus('normal'); setReloadKey(key => key+1); }}><RotateCw/> 다시 불러오기</button></div> :
+       visibleBooks.length === 0 ? <div className="library-state"><Search/><h3>조건에 맞는 교재가 없습니다.</h3><p>검색어나 필터를 변경해 보세요.</p><button type="button" onClick={() => { setQuery(''); setGrade('전체'); setSubject('전체'); }}>필터 초기화</button></div> :
+       <div className="library-book-grid">{visibleBooks.slice(0,10).map((book,index) => <BookTile key={book.id} book={book} index={index} linkCount={countsByBook.get(book.id) ?? 0} saved={bookmarks.includes(book.id)} onOpen={() => book.id.startsWith('sample-') ? (setSearchQuery(book.title),navigateTo('/search')) : navigateTo(`/books/${book.id}`,{id:book.id})} onToggle={() => toggleBookmark(book.id,{stopPropagation:()=>{}} as any)}/>)}</div>}
+    </section>
+
+    <div className="library-debug" aria-label="상태 테스트"><span>상태 테스트</span>{([{value:'normal',label:'정상'},{value:'loading',label:'로딩중'},{value:'error',label:'에러'}] as const).map(item => <button key={item.value} type="button" className={debugStatus===item.value?'active':''} onClick={() => setDebugStatus(item.value)}>{item.label}</button>)}</div>
+  </main>;
 }
