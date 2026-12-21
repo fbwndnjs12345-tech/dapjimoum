@@ -312,55 +312,16 @@ export function BookDetailPage() {
           ) : (
             <div className="space-y-3">
               {bookLinks.map(link => (
-                <AnswerLinkCard key={link.id} link={link} onReport={() => { setReportTargetLink(link); setIsReportModalOpen(true); }} onOpen={() => handleAnswerLinkOpen(link)} />
-                    {/* Answer links are intentionally placed immediately below the book hero. */}
-        <section className="detail-links space-y-4" aria-labelledby="answer-links-heading">
-          <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
-            <h2 id="answer-links-heading" className="text-lg font-bold text-[#191F28] flex items-center gap-2">
-              <LinkIcon className="w-5 h-5 text-[#3182F6]" /> 답지 연결 주소 목록
-            </h2>
-            <button
-              onClick={() => setIsRequestModalOpen(true)}
-              className="text-xs font-bold text-[#8B95A1] hover:text-[#191F28] flex items-center gap-1"
-            >
-              <HelpCircle className="w-3.5 h-3.5" /> 다른 답지 필요해요
-            </button>
-          </div>
-
-          {isLinksLoading ? (
-            <div className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-3">
-              <span className="inline-block w-7 h-7 border-2 border-[#E5E8EB] border-t-[#3182F6] rounded-full animate-spin" />
-              <p className="text-sm font-bold text-[#191F28]">답지 링크를 불러오고 있습니다.</p>
-            </div>
-          ) : linksError ? (
-            <div role="alert" className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-2">
-              <p className="text-sm font-bold text-[#191F28]">답지 링크를 불러오지 못했습니다.</p>
-              <p className="break-words text-xs text-[#8B95A1]">{linksError}</p>
-            </div>
-          ) : bookLinks.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-3">
-              <p className="text-sm font-bold text-[#191F28]">등록된 답지 링크가 아직 없습니다.</p>
-              <p className="text-xs text-[#8B95A1]">현재 공개된 답지 링크가 없습니다. 아래 검색 버튼으로 다른 공개 자료도 확인할 수 있습니다.</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <a href={"https://www.google.com/search?q=" + encodeURIComponent(book.title + " 답지")} target="_blank" rel="noopener noreferrer nofollow" className="rounded-xl border border-[#D0D5DD] px-4 py-2 text-xs font-bold text-[#344054]">구글에서 답지 바로 검색 <ExternalLink className="ml-1 inline h-3.5 w-3.5" /></a>
-                <a href={"https://search.naver.com/search.naver?query=" + encodeURIComponent(book.title + " 답지")} target="_blank" rel="noopener noreferrer nofollow" className="rounded-xl border border-[#D0D5DD] px-4 py-2 text-xs font-bold text-[#344054]">네이버에서 답지 바로 검색 <ExternalLink className="ml-1 inline h-3.5 w-3.5" /></a>
-              </div>
-              <button
-                onClick={() => setIsRequestModalOpen(true)}
-                className="px-4 py-2 bg-[#3182F6] text-white font-bold text-xs rounded-2xl"
-              >
-                빠른 등록 요청
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {bookLinks.map(link => (
-                <AnswerLinkCard key={link.id} link={link} onReport={() => { setReportTargetLink(link); setIsReportModalOpen(true); }} onOpen={() => handleAnswerLinkOpen(link)} />
+                <AnswerLinkCard
+                  key={link.id}
+                  link={link}
+                  onReport={() => { setReportTargetLink(link); setIsReportModalOpen(true); }}
+                  onOpen={() => handleAnswerLinkOpen(link)}
+                />
               ))}
             </div>
           )}
         </section>
-
 
         <details className="rounded-2xl border border-slate-200 bg-white px-5 py-4">
           <summary className="cursor-pointer list-none text-sm font-bold text-slate-700">교재 상세 정보 <span className="float-right text-slate-400">＋</span></summary>
