@@ -1,4 +1,4 @@
-import { Bookmark, Search, Send } from 'lucide-react';
+import { Bookmark, Search, Send, BookOpen } from 'lucide-react';
 
 type HeaderProps = {
   navigateTo: (path: string) => void;
@@ -10,23 +10,20 @@ type HeaderProps = {
 };
 
 export function Header({ navigateTo, currentRoute, bookmarks, onRequestBook }: HeaderProps) {
+  const isActive = (path: string) => path === '/' ? currentRoute === '/' : currentRoute === path || currentRoute.startsWith(path + '/');
   return (
-    <header className="sticky top-0 z-50 h-14">
+    <header className="site-header sticky top-0 z-50 h-14">
       <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center justify-between px-4 sm:px-6">
-        <button type="button" onClick={() => navigateTo('/')} className="flex items-center gap-2 text-left">
-          <span className="text-[18px] font-bold tracking-[-.035em] text-[#191F28]">답지모음</span>
+        <button type="button" onClick={() => navigateTo('/')} className="brand-lockup flex items-center gap-2.5 text-left" aria-label="답지모음 홈">
+          <span className="brand-mark grid h-9 w-9 place-items-center rounded-xl"><BookOpen className="h-[19px] w-[19px]" strokeWidth={2.3}/></span>
+          <span><span className="block text-[17px] font-extrabold leading-5 tracking-[-.045em] text-[#26354A]">답지모음</span><span className="block text-[9px] font-bold tracking-[.08em] text-[#8B9AAF]">STUDY LIBRARY</span></span>
         </button>
-        <nav aria-label="주요 메뉴" className="flex items-center gap-1 sm:gap-2">
-          <button type="button" onClick={() => navigateTo('/search')} aria-label="교재 검색" aria-current={currentRoute === '/search' ? 'page' : undefined} className={`grid h-10 w-10 place-items-center rounded-full hover:bg-[#F1F3F6] ${currentRoute === '/search' ? 'text-[#1F8CE6]' : 'text-[#4E5968]'}`}>
-            <Search className="h-5 w-5" />
-          </button>
-          <button type="button" onClick={() => navigateTo('/bookmarks')} title="저장한 교재" aria-label="저장한 교재" aria-current={currentRoute === '/bookmarks' ? 'page' : undefined} className={`relative grid h-10 w-10 place-items-center rounded-full hover:bg-[#F1F3F6] ${currentRoute === '/bookmarks' ? 'text-[#1F8CE6]' : 'text-[#4E5968]'}`}>
-            <Bookmark className="h-5 w-5" />
-            {bookmarks.length > 0 && <span className="absolute right-0 top-0 min-w-4 rounded-full bg-[#1F8CE6] px-1 text-center text-[10px] font-bold leading-4 text-white">{bookmarks.length}</span>}
-          </button>
-          <button type="button" onClick={onRequestBook} className="ml-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#191F28] px-3 text-[11px] font-bold text-white hover:bg-[#303946] sm:px-3.5">
-            <Send className="h-3.5 w-3.5" /><span>교재 요청</span>
-          </button>
+        <nav aria-label="주요 메뉴" className="desktop-primary-nav flex items-center gap-1 sm:gap-2">
+          <button type="button" onClick={() => navigateTo('/')} aria-current={isActive('/') ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs font-bold ${isActive('/') ? 'is-current' : ''}`}>홈</button>
+          <button type="button" onClick={() => navigateTo('/search')} aria-current={isActive('/search') ? 'page' : undefined} className={`rounded-full px-4 py-2 text-xs font-bold ${isActive('/search') ? 'is-current' : ''}`}><Search className="mr-1 inline h-3.5 w-3.5"/>교재 찾기</button>
+          <button type="button" onClick={() => navigateTo('/bookmarks')} aria-current={isActive('/bookmarks') ? 'page' : undefined} className={`relative rounded-full px-4 py-2 text-xs font-bold ${isActive('/bookmarks') ? 'is-current' : ''}`}><Bookmark className="mr-1 inline h-3.5 w-3.5"/>보관함{bookmarks.length > 0 && <span className="ml-1.5 rounded-full bg-[#E5F2FF] px-1.5 py-0.5 text-[10px] text-[#3478C7]">{bookmarks.length}</span>}</button>
+          <span className="mx-1 h-5 w-px bg-[#E8EDF3]"/>
+          <button type="button" onClick={onRequestBook} className="request-book-button ml-1 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[11px] font-extrabold"><Send className="h-3.5 w-3.5"/>교재 요청</button>
         </nav>
       </div>
     </header>
