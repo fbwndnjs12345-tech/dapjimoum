@@ -3,6 +3,7 @@ import { ArrowUpRight, Bookmark, BookmarkCheck, BookOpen, ChevronRight, Search, 
 import type { Book } from '../../types/book';
 import { useAppContext } from '../../state/useAppContext';
 import { isPlaceholderBook } from '../../lib/catalog';
+import { BookCover } from '../../components/books/BookThumbnail';
 
 type LinkCount = { book_id: string; link_count: number; click_count: number };
 type DebugStatus = 'normal' | 'loading' | 'error';
@@ -30,8 +31,15 @@ const COVER_TONES = [
 function normalize(value: string) { return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\s·ㆍ_\-–—()[\]{}:：,.]+/g, ''); }
 function matchesGrade(book: Book, filter: string) {
   if (filter === '전체') return true;
-  const value = normalize([book.grade, book.semester, book.title].join(' '));
+  const raw = [book.grade, book.semester, book.title].join(' ').normalize('NFKC').toLocaleLowerCase('ko-KR');
+  const value = normalize(raw);
+  const schoolMatch = raw.match(/(초등(?:학교)?|초|중학(?:교)?|중등|중|고등(?:학교)?|고등|고)\\s*([1-6])\\s*학년?/);
   const map: Record<string,string[]> = { '중1':['중1','중학교1','중등1'], '중2':['중2','중학교2','중등2'], '중3':['중3','중학교3','중등3'], '고1':['고1','고등학교1','고등1'], '고2':['고2','고등학교2','고등2'], '고3·N수':['고3','고등학교3','n수','수능','모의고사'] };
+  if (filter.startsWith('중') || filter.startsWith('고')) {
+    const level = filter.slice(1, 2);
+    const school = filter.startsWith('중') ? /중학|중등|중[1-3]/ : /고등|고[1-3]/;
+    if (school.test(raw) && schoolMatch?.[2] === level) return true;
+  }
   return (map[filter] ?? []).some(token => value.includes(normalize(token)));
 }
 function matchesSubject(book: Book, filter: string) {
@@ -40,17 +48,9 @@ function matchesSubject(book: Book, filter: string) {
   const synonyms: Record<string,string[]> = { 수학:['수학','math'], 영어:['영어','english'], 국어:['국어','korean'], 과학:['과학','물리','화학','생명','지구과학'], 사회:['사회','역사','한국사','지리','윤리','경제'] };
   return (synonyms[filter] ?? [filter]).some(token => value.includes(normalize(token)));
 }
-function Cover({ book, index }: { book: Book; index: number }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [book.thumbnail_url]);
-  const tone = COVER_TONES[index % COVER_TONES.length];
+function Cover({ book }: { book: Book; index: number }) {
   return <div className="library-cover-frame">
-    {book.thumbnail_url && !failed ? <img src={book.thumbnail_url} alt={book.title} loading="lazy" decoding="async" onError={() => setFailed(true)} /> :
-      <div className="library-cover-placeholder" style={{ background: tone[0], color: tone[1] }}>
-        <span className="library-cover-publisher">{book.publisher || 'STUDY LIBRARY'}</span>
-        <strong>{book.title}</strong>
-        <span className="library-cover-subject">{book.subject || '학습 교재'}</span>
-      </div>}
+    <BookCover src={book.thumbnail_url} alt={book.title} publisher={book.publisher} grade={book.grade} subject={book.subject} size="md" className="h-full w-full rounded-none object-cover" />
   </div>;
 }
 function BookTile({ book, index, linkCount, saved, onOpen, onToggle }: { book: Book; index: number; linkCount: number; saved: boolean; onOpen: () => void; onToggle: () => void }) {
@@ -90,14 +90,20 @@ export function HomePage() {
         const [{ getBooksPage, getBooksByIds }, { getPublicAnswerLinkCounts }] = await Promise.all([
           import('../../lib/supabase/books'), import('../../lib/supabase/answerLinks')
         ]);
-        const [page, answerCounts] = await Promise.all([getBooksPage(0, 40), getPublicAnswerLinkCounts().catch(() => [])]);
-        const eligible = answerCounts.filter(item => item.link_count > 0);
-        const linkedBooks = eligible.length ? await getBooksByIds(eligible.map(item => item.book_id)) : [];
+        const [pageResult, countResult] = await Promise.allSettled([getBooksPage(0, 40), getPublicAnswerLinkCounts()]);
+        if (pageResult.status === 'rejected') throw pageResult.reason;
+        const page = pageResult.value.filter(book => !isPlaceholderBook(book));
+        const answerCounts = countResult.status === 'fulfilled' ? countResult.value : [];
+        let linkedBooks: Book[] = [];
+        if (answerCounts.some(item => item.link_count > 0)) {
+          const ids = answerCounts.filter(item => item.link_count > 0).map(item => item.book_id);
+          const linkedResult = await Promise.allSettled([getBooksByIds(ids)]);
+          if (linkedResult[0].status === 'fulfilled') linkedBooks = linkedResult[0].value.filter(book => !isPlaceholderBook(book));
+        }
         const linkedIds = new Set(linkedBooks.map(book => book.id));
         const ranked = [
-          ...linkedBooks.filter(book => !isPlaceholderBook(book)).sort((a,b) =>
-            (answerCounts.find(item => item.book_id === b.id)?.link_count ?? 0) - (answerCounts.find(item => item.book_id === a.id)?.link_count ?? 0)),
-          ...page.filter(book => !isPlaceholderBook(book) && !linkedIds.has(book.id))
+          ...linkedBooks.sort((a,b) => (answerCounts.find(item => item.book_id === b.id)?.link_count ?? 0) - (answerCounts.find(item => item.book_id === a.id)?.link_count ?? 0)),
+          ...page.filter(book => !linkedIds.has(book.id))
         ].slice(0,20);
         if (active) { setBooks(ranked); setCounts(answerCounts); }
       } catch (error) {
@@ -144,7 +150,7 @@ export function HomePage() {
 
     <section className="library-publishers">
       <div className="library-section-heading"><div><h2>출판사 바로가기</h2><p>출판사별 교재를 빠르게 찾아보세요.</p></div><button type="button" onClick={() => navigateTo('/search')}>전체 보기 <ChevronRight/></button></div>
-      <div className="library-publisher-list">{PUBLISHERS.map(name => <button type="button" key={name} onClick={() => choosePublisher(name)}><span>{name}</span><ArrowUpRight/></button>)}</div>
+      <div className="library-publisher-list">{PUBLISHERS.map(name => { const hints: Record<string,string> = {'좋은책신사고':'쎈 · 우공비','미래엔':'올리드 · 자습서','비상교육':'오투 · 완자','천재교육':'체크체크 · 해법','EBS':'수능특강 · 수능완성','마더텅':'기출문제집 · 모의고사','능률':'리딩튜터 · VOCA'}; return <button type="button" key={name} onClick={() => choosePublisher(name)}><span><strong>{name}</strong><small>{hints[name]}</small></span><ArrowUpRight/></button>; })}</div>
     </section>
 
     <section className="library-catalog">
@@ -155,6 +161,6 @@ export function HomePage() {
        <div className="library-book-grid">{visibleBooks.slice(0,10).map((book,index) => <BookTile key={book.id} book={book} index={index} linkCount={countsByBook.get(book.id) ?? 0} saved={bookmarks.includes(book.id)} onOpen={() => book.id.startsWith('sample-') ? (setSearchQuery(book.title),navigateTo('/search')) : navigateTo(`/books/${book.id}`,{id:book.id})} onToggle={() => toggleBookmark(book.id,{stopPropagation:()=>{}} as any)}/>)}</div>}
     </section>
 
-    <div className="library-debug" aria-label="상태 테스트"><span>상태 테스트</span>{([{value:'normal',label:'정상'},{value:'loading',label:'로딩중'},{value:'error',label:'에러'}] as const).map(item => <button key={item.value} type="button" className={debugStatus===item.value?'active':''} onClick={() => setDebugStatus(item.value)}>{item.label}</button>)}</div>
+    {import.meta.env.DEV && <div className="library-debug" aria-label="상태 테스트"><span>상태 테스트</span>{([{value:'normal',label:'정상'},{value:'loading',label:'로딩중'},{value:'error',label:'에러'}] as const).map(item => <button key={item.value} type="button" className={debugStatus===item.value?'active':''} onClick={() => setDebugStatus(item.value)}>{item.label}</button>)}</div>
   </main>;
 }
