@@ -371,3 +371,23 @@ h1,h2,h3,h4 { letter-spacing:-.02em !important; }
  .site-footer nav { gap:12px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+
+/* Answer discovery and subject-specific cover system */
+.library-publisher-list button { height:64px; align-items:center; }
+.library-publisher-list button span { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:3px; }
+.library-publisher-list button span strong { max-width:100%; overflow:hidden; color:#1E293B; font-size:11px; font-weight:850; text-overflow:ellipsis; white-space:nowrap; }
+.library-publisher-list button span small { color:#94A3B8; font-size:9px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; }
+.answer-status-ready { color:#1D4ED8; font-weight:850; }
+.answer-status-pending { display:inline-flex; align-items:center; border-radius:999px; padding:4px 7px; color:#64748B; background:#F1F5F9; font-size:10px; font-weight:750; }
+.book-cover-generated { isolation:isolate; }
+.book-cover-generated::before { position:absolute; z-index:0; inset:0; content:""; pointer-events:none; background:radial-gradient(circle at 90% 88%,var(--cover-accent),transparent 42%); opacity:.13; }
+.detail-hero { box-shadow:0 4px 18px rgba(15,23,42,.035); }
+.detail-links { scroll-margin-top:84px; }
+.detail-links > div:first-child { align-items:center; }
+.detail-page details summary::-webkit-details-marker { display:none; }
+@media (max-width:640px) {
+  .library-publisher-list button { height:52px; }
+  .library-publisher-list button span strong { font-size:10px; }
+  .library-publisher-list button span small { font-size:8px; }
+}
