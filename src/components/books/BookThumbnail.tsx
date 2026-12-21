@@ -34,30 +34,32 @@ export function BookCover({ src, coverUrl, alt, className, publisher, grade, sub
 
   const isCompact = size === 'sm';
   const subjectLabel = getSubjectLabel(subject);
-  const compactTint = /수학/.test(subjectLabel) ? 'bg-[#EEF2FF] text-[#5967A8]' : /영어/.test(subjectLabel) ? 'bg-[#ECF5FF] text-[#4B759B]' : /국어/.test(subjectLabel) ? 'bg-[#FDF0EC] text-[#A66D5B]' : /과학/.test(subjectLabel) ? 'bg-[#EAF6F0] text-[#56866B]' : 'bg-[#F2F1FA] text-[#77709A]';
+  const palette = /수학/.test(subjectLabel) ? { bg: '#172554', ink: '#DBEAFE', accent: '#60A5FA' }
+    : /영어/.test(subjectLabel) ? { bg: '#312E81', ink: '#E0E7FF', accent: '#A5B4FC' }
+    : /국어/.test(subjectLabel) ? { bg: '#7F1D1D', ink: '#FEE2E2', accent: '#FDA4AF' }
+    : /과학/.test(subjectLabel) ? { bg: '#064E3B', ink: '#D1FAE5', accent: '#6EE7B7' }
+    : /사회/.test(subjectLabel) ? { bg: '#78350F', ink: '#FEF3C7', accent: '#FCD34D' }
+    : { bg: '#164E63', ink: '#CFFAFE', accent: '#67E8F9' };
   return (
-    <div role="img" aria-label={`${publisher?.trim() || '출판사 미등록'} ${getSubjectLabel(subject)} 교재 표지`} className={`book-cover-image book-cover-size-${size} relative isolate flex flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,#FAFBFD_0%,#F1F3F6_100%)] p-3 text-left shadow-[4px_7px_9px_rgba(25,31,40,.13)] before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[6px] before:bg-gradient-to-r before:from-black/15 before:via-white/40 before:to-transparent ${className}`}>
-      {isCompact ? (
-        <div className={`relative z-0 flex h-full min-h-0 flex-col items-center justify-center gap-1 rounded-md ${compactTint}`}>
-          <BookOpen aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          <span className="max-w-full truncate px-1 text-[10px] font-semibold leading-none">{subjectLabel}</span>
-        </div>
-      ) : (
-        <>
-          <div className="relative z-0 border-b border-[#DDE1E6]/70 pb-2">
-            <span className="block max-w-full truncate text-[8px] font-semibold tracking-[-.01em] text-[#596270]">{publisher?.trim() || '답지모음'}</span>
-          </div>
-          <div className="relative z-0 flex flex-1 items-center py-2">
-            <span className="line-clamp-3 break-keep text-[13px] font-extrabold leading-[1.34] tracking-[-.045em] text-[#191F28]/35">{alt}</span>
-          </div>
-          <div className="relative z-0 border-t border-[#DDE1E6]/70 pt-2">
-            <span className="block truncate text-[8px] font-semibold text-[#6B7684]">{[grade, subject].filter(Boolean).join(' · ') || '학습 교재'}</span>
-          </div>
-        </>
-      )}
+    <div role="img" aria-label={`${publisher?.trim() || '출판사 미등록'} ${subjectLabel} 교재 표지`}
+      className={`book-cover-image book-cover-size-${size} book-cover-generated relative isolate flex flex-col justify-between overflow-hidden p-3 text-left shadow-[4px_7px_9px_rgba(15,23,42,.16)] ${className}`}
+      style={{ background: `linear-gradient(145deg, ${palette.bg}, #0F172A)`, color: palette.ink, ['--cover-accent' as string]: palette.accent }}>
+      <div className="relative z-0 flex items-center justify-between gap-2 border-b pb-2" style={{ borderColor: palette.accent + '55' }}>
+        <span className="max-w-full truncate text-[9px] font-bold tracking-wide">{publisher?.trim() || 'STUDY LIBRARY'}</span>
+        <span className="text-[8px] font-extrabold opacity-70">STUDY</span>
+      </div>
+      <div className="relative z-0 flex flex-1 flex-col justify-center gap-3 py-3">
+        {!isCompact && <span className="h-1 w-8 rounded-full" style={{ background: palette.accent }} />}
+        <strong className={`break-keep font-black leading-[1.28] tracking-[-.055em] ${isCompact ? 'line-clamp-3 text-[10px]' : 'line-clamp-4 text-[clamp(14px,1.45vw,22px)]'}`}>{alt}</strong>
+        {!isCompact && <span className="text-[10px] font-semibold opacity-75">{grade || '학습 교재'}</span>}
+      </div>
+      <div className="relative z-0 flex items-center justify-between border-t pt-2" style={{ borderColor: palette.accent + '55' }}>
+        <span className="text-[9px] font-extrabold">{subjectLabel}</span>
+        <BookOpen aria-hidden="true" className="h-4 w-4" style={{ color: palette.accent }} />
+      </div>
     </div>
   );
-}
+}}
 
 // Backward-compatible export while existing consumers migrate to BookCover.
 export const BookThumbnail = BookCover;
