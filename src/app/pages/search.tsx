@@ -95,6 +95,7 @@ export function SearchPage() {
         (countsByBook.get(b.id)?.click_count ?? 0) - (countsByBook.get(a.id)?.click_count ?? 0)
       );
       if (sortBy === 'popular') return filtered.sort((a, b) =>
+        (countsByBook.get(b.id)?.link_count ?? 0) - (countsByBook.get(a.id)?.link_count ?? 0) ||
         (countsByBook.get(b.id)?.click_count ?? 0) - (countsByBook.get(a.id)?.click_count ?? 0) ||
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
@@ -155,7 +156,7 @@ export function SearchPage() {
               onChange={(e) => setSortBy(e.target.value)}
               className="px-3.5 py-2 bg-white border border-[#E5E8EB] rounded-2xl text-xs font-bold text-[#191F28] outline-none focus:border-[#3182F6]"
             >
-              <option value="popular">{linkCounts.some(link => link.click_count > 0) ? '인기순 (조회수)' : '클릭 기록 없음 · 최신순'}</option>
+              <option value="popular">답지 보유 우선 · 인기순</option>
               <option value="latest">최신 등록순</option>
               <option value="relevance">관련도순</option>
             </select>
