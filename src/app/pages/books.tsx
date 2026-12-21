@@ -247,82 +247,19 @@ export function BookDetailPage() {
           교재 목록
         </button>
 
-        <section aria-labelledby="book-title" className="detail-hero overflow-hidden rounded-3xl bg-white">
-          <div className="detail-hero-grid grid grid-cols-1 gap-6 p-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-8 sm:p-8">
-            <div className="flex justify-center sm:justify-start">
-              <BookCover
-                size="lg"
-                src={book.thumbnail_url}
-                publisher={book.publisher}
-                grade={book.grade}
-                subject={book.subject}
-                alt={book.title}
-                className="detail-hero-cover h-52 w-40 rounded-xl object-contain sm:h-[290px] sm:w-full"
-              />
+        <section aria-labelledby="book-title" className="detail-hero rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <BookCover size="md" src={book.thumbnail_url} publisher={book.publisher} grade={book.grade} subject={book.subject} alt={book.title} className="h-28 w-21 shrink-0 rounded-lg object-cover sm:h-36 sm:w-28" />
+            <div className="min-w-0 flex-1">
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {book.subject && <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">{book.subject}</span>}
+                {book.grade && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">{book.grade}</span>}
+              </div>
+              <h1 id="book-title" className="text-xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-2xl">{book.title}</h1>
+              <p className="mt-1.5 text-sm font-medium text-slate-500">{book.publisher}{book.series ? ` · ${book.series}` : ''}</p>
             </div>
-            <div className="min-w-0 flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex flex-wrap gap-2 min-w-0">
-                  {book.publisher && <span className="rounded-full bg-[#EAF2FF] px-3 py-1 text-xs font-bold text-[#2457A7]">{book.publisher}</span>}
-                  {book.subject && <span className="rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-semibold text-[#475467]">{book.subject}</span>}
-                  {(book.grade || book.semester) && <span className="rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-semibold text-[#475467]">{[book.grade, book.semester].filter(Boolean).join(' · ')}</span>}
-                  {book.edition && <span className="rounded-full bg-[#F2F4F7] px-3 py-1 text-xs font-semibold text-[#475467]">{book.edition}</span>}
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => toggleBookmark(book.id, e)}
-                  aria-pressed={isBookmarked}
-                  className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
-                    isBookmarked ? 'bg-[#EAF2FF] text-[#2457A7]' : 'bg-[#F2F4F7] text-[#475467] hover:bg-[#E4E7EC]'
-                  }`}
-                >
-                  <Bookmark className="h-4 w-4" />
-                  {isBookmarked ? '저장됨' : '교재 저장'}
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <h1 id="book-title" className="detail-hero-title text-2xl font-extrabold leading-tight tracking-tight text-[#191F28] sm:text-3xl">{book.title}</h1>
-                {book.series && <p className="text-sm font-medium text-[#667085]">{book.series}</p>}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {[
-                  ['저자·편집', book.author || '정보 없음'],
-                  ['발행일', book.published_at ? new Date(book.published_at).toLocaleDateString('ko-KR') : '정보 없음'],
-                ].map(([label, value]) => (
-                  <div key={label} className="min-w-0 rounded-xl bg-[#F8FAFC] px-3 py-3">
-                    <div className="text-[11px] font-semibold text-[#667085]">{label}</div>
-                    <div className={`mt-1 min-w-0 text-[13px] font-bold text-[#344054] ${label === 'ISBN-13' ? 'font-mono whitespace-nowrap tabular-nums tracking-[-.04em]' : 'break-words'}`}>{value}</div>
-                  </div>
-                ))}
-              </div>
-
-              {isHttpUrl(book.book_url) ? (
-                <div className="hidden sm:block">
-                  <a href={book.book_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-xl border border-[#D0D5DD] px-4 py-2.5 text-sm font-bold text-[#344054] hover:bg-[#F9FAFB] transition-colors">
-                    출판사·서점에서 교재 확인 <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-              ) : null}
-              {book.isbn13 && <div className="hidden sm:block rounded-lg bg-[#F8FAFC] px-3 py-2 text-xs text-[#667085]">ISBN-13 <span className="font-mono tabular-nums font-semibold text-[#344054]">{book.isbn13}</span></div>}
-              <div className="grid grid-cols-3 divide-x divide-[#EAECF0] border-t border-[#EAECF0] bg-[#FCFCFD]">
-                <div className="px-2 py-3 text-center">
-                  <div className="text-[11px] text-[#667085]">답지 자료</div>
-                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{bookLinks.length}<span className="ml-1 text-xs font-semibold">개</span></div>
-                </div>
-                <div className="px-2 py-3 text-center">
-                  <div className="text-[11px] text-[#667085]">페이지</div>
-                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{book.page_count ? book.page_count.toLocaleString('ko-KR') : '—'}<span className="ml-1 text-xs font-semibold">{book.page_count ? '쪽' : ''}</span></div>
-                </div>
-                <div className="px-2 py-3 text-center">
-                  <div className="text-[11px] text-[#667085]">정가</div>
-                  <div className="mt-1 text-base font-extrabold tabular-nums text-[#191F28]">{book.list_price ? `${book.list_price.toLocaleString('ko-KR')}원` : '—'}</div>
-                </div>
-              </div>
-            </div>
+            <button type="button" onClick={(event) => toggleBookmark(book.id, event)} aria-pressed={isBookmarked} className={`shrink-0 rounded-xl p-2.5 text-sm font-bold ${isBookmarked ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}><Bookmark className="h-5 w-5" /><span className="sr-only">{isBookmarked ? '저장됨' : '교재 저장'}</span></button>
           </div>
-
         </section>
 
         <div className="flex flex-wrap items-center gap-2 sm:hidden">
@@ -331,6 +268,52 @@ export function BookDetailPage() {
         </div>
 
         {/* Answer links are intentionally placed immediately below the book hero. */}
+        <section className="detail-links space-y-4" aria-labelledby="answer-links-heading">
+          <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
+            <h2 id="answer-links-heading" className="text-lg font-bold text-[#191F28] flex items-center gap-2">
+              <LinkIcon className="w-5 h-5 text-[#3182F6]" /> 답지 연결 주소 목록
+            </h2>
+            <button
+              onClick={() => setIsRequestModalOpen(true)}
+              className="text-xs font-bold text-[#8B95A1] hover:text-[#191F28] flex items-center gap-1"
+            >
+              <HelpCircle className="w-3.5 h-3.5" /> 다른 답지 필요해요
+            </button>
+          </div>
+
+          {isLinksLoading ? (
+            <div className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-3">
+              <span className="inline-block w-7 h-7 border-2 border-[#E5E8EB] border-t-[#3182F6] rounded-full animate-spin" />
+              <p className="text-sm font-bold text-[#191F28]">답지 링크를 불러오고 있습니다.</p>
+            </div>
+          ) : linksError ? (
+            <div role="alert" className="bg-white rounded-3xl border border-[#E5E8EB] p-8 text-center space-y-2">
+              <p className="text-sm font-bold text-[#191F28]">답지 링크를 불러오지 못했습니다.</p>
+              <p className="break-words text-xs text-[#8B95A1]">{linksError}</p>
+            </div>
+          ) : bookLinks.length === 0 ? (
+            <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-6 text-center">
+              <p className="text-base font-extrabold text-slate-900">아직 등록된 답지 링크가 없어요.</p>
+              <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-600">요청해 주시면 출판사 공식 링크를 확인해 연결하겠습니다.</p>
+              <button type="button" onClick={async () => {
+                try {
+                  const { supabase } = await import('../../lib/supabase/client');
+                  const { data, error } = await supabase.functions.invoke('submit-user-submission', {
+                    body: { submission_type: 'book_request', book_id: book.id, book_title: book.title, publisher: book.publisher || null }
+                  });
+                  if (error) throw error;
+                  if (!data?.success) throw new Error(data?.error || '요청을 저장하지 못했습니다.');
+                  window.dispatchEvent(new CustomEvent('dapji-toast', { detail: { message: '답지 등록 요청이 접수되었습니다.', type: 'success' } }));
+                } catch (error) {
+                  window.dispatchEvent(new CustomEvent('dapji-toast', { detail: { message: error instanceof Error ? error.message : '요청을 접수하지 못했습니다.', type: 'error' } }));
+                }
+              }} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-blue-700">1초 만에 답지 등록 요청하기</button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {bookLinks.map(link => (
+                <AnswerLinkCard key={link.id} link={link} onReport={() => { setReportTargetLink(link); setIsReportModalOpen(true); }} onOpen={() => handleAnswerLinkOpen(link)} />
+                    {/* Answer links are intentionally placed immediately below the book hero. */}
         <section className="detail-links space-y-4" aria-labelledby="answer-links-heading">
           <div className="flex items-center justify-between border-b border-[#F2F4F6] pb-3">
             <h2 id="answer-links-heading" className="text-lg font-bold text-[#191F28] flex items-center gap-2">
@@ -378,6 +361,18 @@ export function BookDetailPage() {
           )}
         </section>
 
+
+        <details className="rounded-2xl border border-slate-200 bg-white px-5 py-4">
+          <summary className="cursor-pointer list-none text-sm font-bold text-slate-700">교재 상세 정보 <span className="float-right text-slate-400">＋</span></summary>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm sm:grid-cols-3">
+            {[
+              ['저자', book.author], ['발행일', book.published_at ? new Date(book.published_at).toLocaleDateString('ko-KR') : null],
+              ['페이지 수', book.page_count ? `${book.page_count.toLocaleString('ko-KR')}쪽` : null],
+              ['정가', book.list_price ? `${book.list_price.toLocaleString('ko-KR')}원` : null], ['ISBN-13', book.isbn13], ['개정판', book.edition]
+            ].filter((item): item is [string, string] => Boolean(item[1])).map(([label,value]) => <div key={label}><dt className="text-xs text-slate-400">{label}</dt><dd className="mt-1 break-all font-semibold text-slate-700">{value}</dd></div>)}
+          </dl>
+          {book.description && <p className="mt-4 whitespace-pre-line border-t border-slate-100 pt-4 text-sm leading-7 text-slate-600">{formatBookDescription(book.description)}</p>}
+        </details>
 
         {detailImages.length > 0 && <section aria-labelledby="book-gallery-heading" className="mt-5 rounded-2xl border border-[#E5E8EB] bg-white p-5 sm:p-6 space-y-4">
           <div><h2 id="book-gallery-heading" className="text-base font-extrabold text-[#191F28]">교재 상세 이미지</h2><p className="mt-1 text-xs text-[#667085]">교재 구성과 내지·목차 이미지</p></div>
