@@ -31,7 +31,7 @@ export function BookCard({ book, linksCount, verifiedCount = 0, isBookmarked, on
           <a href={`/books/${encodeURIComponent(book.id)}/`} onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(); }} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1F8CE6]">{book.title}</a>
         </h3>
         <div className="book-card-footer mt-auto flex items-center justify-between gap-2 pt-2 text-[11px] font-semibold text-[#6B7684]">
-          <span className={linksCount > 0 ? "text-[#1F8CE6]" : "text-[#4E5968]"}>{linksCount > 0 ? <>답지 바로가기 <strong>{linksCount}개</strong></> : "답지 검색 지원"}{verifiedCount > 0 ? <span className="ml-1 text-[#1F8CE6]">· 확인됨</span> : null}</span>
+          <span className={linksCount > 0 ? "text-[#1F8CE6]" : "text-[#4E5968]"}>{linksCount > 0 ? <span className="answer-status-ready">⚡ 답지 바로보기 · {linksCount}개</span> : <span className="answer-status-pending">링크 준비중</span>}{verifiedCount > 0 ? <span className="ml-1 text-[#1F8CE6]">· 확인됨</span> : null}</span>
           <span className="flex shrink-0 items-center gap-0.5 font-bold text-[#1F8CE6]">확인 <ChevronRight className="h-3.5 w-3.5" /></span>
         </div>
       </div>
