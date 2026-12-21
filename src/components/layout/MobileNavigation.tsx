@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bookmark, BookOpen, Home, MoreHorizontal, Search, X, Send, Info, ShieldCheck } from 'lucide-react';
+import { Bookmark, Home, MoreHorizontal, Search, X, Send, Info, ShieldCheck } from 'lucide-react';
 
 type Props = { currentRoute: string; navigateTo: (path: string) => void; onRequestBook: () => void };
 
