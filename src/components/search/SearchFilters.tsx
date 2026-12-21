@@ -28,11 +28,11 @@ function getSchoolGroup(grade:string):SchoolGroup {
 }
 
 export function SearchFilters(props:SearchFiltersProps) {
-  const {publisherBooks,subjectBooks,gradeBooks,semesterBooks,dataStatus,searchQuery,setSearchQuery,publisherFilter,setPublisherFilter,subjectFilter,setSubjectFilter,gradeFilter,setGradeFilter,semesterFilter,setSemesterFilter,onReset}=props;
+  const {publisherBooks,subjectBooks,gradeBooks,dataStatus,searchQuery,setSearchQuery,publisherFilter,setPublisherFilter,subjectFilter,setSubjectFilter,gradeFilter,setGradeFilter,onReset}=props;
   const [activeSchoolGroup,setActiveSchoolGroup]=useState<SchoolGroup>('초등');
   const [isOpen,setIsOpen]=useState(false);
-  const facets=useMemo(()=>({publishers:buildFacet(publisherBooks,b=>b.publisher),subjects:buildFacet(subjectBooks,b=>b.subject),grades:buildFacet(gradeBooks,b=>b.grade),semesters:buildFacet(semesterBooks,b=>b.semester)}),[publisherBooks,subjectBooks,gradeBooks,semesterBooks]);
-  const {publishers,subjects,grades,semesters}=facets;
+  const facets=useMemo(()=>({publishers:buildFacet(publisherBooks,b=>b.publisher),subjects:buildFacet(subjectBooks,b=>b.subject),grades:buildFacet(gradeBooks,b=>b.grade)}),[publisherBooks,subjectBooks,gradeBooks]);
+  const {publishers,subjects,grades}=facets;
   const groupedGrades=useMemo(()=>{const groups=new Map<SchoolGroup,string[]>();SCHOOL_GROUPS.forEach(g=>groups.set(g,[]));grades.options.filter(v=>v!=='전체').forEach(g=>groups.get(getSchoolGroup(g))?.push(g));return groups;},[grades.options]);
   const activeGrades=groupedGrades.get(activeSchoolGroup)??[];
   useEffect(()=>{if(gradeFilter!=='전체')setActiveSchoolGroup(getSchoolGroup(gradeFilter));},[gradeFilter]);
