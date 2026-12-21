@@ -60,7 +60,7 @@ function BookTile({ book, index, linkCount, saved, onOpen, onToggle }: { book: B
       <Cover book={book} index={index}/>
       <div className="library-cover-badges"><span>{book.edition?.includes('빠른') ? '빠른답지 포함' : '2026 개정'}</span>{isSample && <span>예시</span>}</div>
       {!isSample && <button type="button" className="library-save" aria-label={saved ? '보관함에서 제거' : '보관함에 저장'} aria-pressed={saved} onClick={onToggle}>{saved ? <BookmarkCheck/> : <Bookmark/>}</button>}
-      <button type="button" className="library-cover-action" onClick={onOpen}>{isSample ? '교재 검색하기' : linkCount > 0 ? '원본 답지 바로보기' : '교재 상세 보기'} <ArrowUpRight/></button>
+      <button type="button" className="library-cover-action" onClick={onOpen}>{isSample ? '교재 검색하기' : linkCount > 0 ? '답지 링크 확인' : '교재 상세 보기'} <ArrowUpRight/></button>
     </div>
     <div className="library-book-copy">
       <p>{book.publisher || '출판사 정보 없음'}</p>
