@@ -198,3 +198,15 @@ footer { border-top:1px solid #E8EDF6; background:#FBFCFF !important; }
   .home-shell { padding-bottom:56px !important; }
   .home-hero { margin-top:4px; }
 }
+
+.mobile-more-backdrop { position:fixed; z-index:75; inset:0; display:flex; align-items:flex-end; background:rgba(28,42,63,.38); backdrop-filter:blur(3px); }
+.mobile-more-sheet { width:100%; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); border-radius:24px 24px 0 0; background:#fff; box-shadow:0 -12px 36px rgba(34,55,91,.16); animation:sheet-in .2s ease-out; }
+.mobile-more-sheet > button { display:flex; width:100%; align-items:center; gap:12px; padding:15px 4px; border-top:1px solid #EEF2F8; color:#42536B; text-align:left; font-size:13px; font-weight:750; }
+.mobile-more-sheet > button svg { width:18px; height:18px; color:#6489D4; }
+@media (max-width:767px) {
+  .search-page { padding-bottom:116px !important; }
+  .search-page > div:first-child { gap:12px !important; }
+  .search-page .book-grid { padding-bottom:8px; }
+  .detail-page { padding-bottom:158px !important; }
+  .mobile-more-sheet { max-height:70dvh; overflow:auto; }
+}
