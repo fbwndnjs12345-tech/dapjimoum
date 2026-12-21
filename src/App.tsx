@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react'
 import type { Book, AnswerLink } from './types/book';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { MobileNavigation } from './components/layout/MobileNavigation';
 import { AppStateContext } from './state/AppStateContext';
 import { HomePage, SearchPage, BookDetailPage, BookmarksPage, RedirectPage } from './app/pages';
 const LoginPage = lazy(() => import('./app/pages/admin').then(module => ({ default: module.LoginPage })));
@@ -561,6 +562,7 @@ export default function App() {
       {renderModals()}
 
       <Footer navigateTo={navigateTo} onRequestBook={() => setIsRequestModalOpen(true)} />
+      {!currentRoute.startsWith('/admin') && currentRoute !== '/login' && !currentRoute.startsWith('/go/') && <MobileNavigation currentRoute={currentRoute} navigateTo={navigateTo} onRequestBook={() => setIsRequestModalOpen(true)} />}
     </div>
     </AppStateContext.Provider>
   );
