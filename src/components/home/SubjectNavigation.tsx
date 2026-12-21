@@ -17,8 +17,8 @@ export function SubjectNavigation({ books, status, onSelect, onViewAll }: Subjec
     <section className="mx-auto w-full max-w-[1180px] space-y-4 px-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-extrabold tracking-[-.03em] text-[#191F28]">출판사별 교재 찾기</h2>
-          <p className="mt-0.5 text-xs text-[#8B95A1]">출판사를 선택해 교재를 둘러보세요</p>
+          <h2 className="text-base font-extrabold tracking-[-.03em] text-[#191F28]">출판사로 교재 둘러보기</h2>
+          <p className="mt-0.5 text-xs text-[#8B95A1]">자주 찾는 출판사부터 빠르게 탐색하세요</p>
         </div>
         <button onClick={onViewAll} className="flex items-center gap-0.5 text-xs font-bold text-[#1E6BFF]">전체 보기 <ChevronRight className="h-4 w-4" /></button>
       </div>
